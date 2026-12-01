@@ -16,7 +16,7 @@ public class ImageTracker : MonoBehaviour
 
     private Dictionary<GameObject, GameObject> spawnedObjects = new Dictionary<GameObject, GameObject>();
 
-    private string[] someArray = new string[]{"Image1", "Image2", "Image3"};
+    private string[] someArray = new string[] { "Image1", "Image2", "Image3" };
 
     private void Start()
     {
@@ -59,7 +59,7 @@ public class ImageTracker : MonoBehaviour
 
     void UpdateImage(ARTrackedImage trackedImage)
     {
-        if(trackedImage != null)
+        if (trackedImage != null)
         {
             if (trackedImage.trackingState == TrackingState.Limited || trackedImage.trackingState == TrackingState.None)
             {
@@ -71,7 +71,7 @@ public class ImageTracker : MonoBehaviour
             {
                 Debug.Log(trackedImage.gameObject.name + " is being tracked.");
                 //Enable the associated content
-                if(spawnedPrefabs[trackedImage.referenceImage.name].transform.parent != trackedImage.transform)
+                if (spawnedPrefabs[trackedImage.referenceImage.name].transform.parent != trackedImage.transform)
                 {
                     Debug.Log("Enabling associated content: " + spawnedPrefabs[trackedImage.referenceImage.name].name);
                     spawnedPrefabs[trackedImage.referenceImage.name].transform.SetParent(trackedImage.transform);
