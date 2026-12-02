@@ -21,9 +21,59 @@ MonoBehaviour:
       m_GuidLow: 4783565905919578035
       m_GuidHigh: 12438933370781895576
     m_SerializedTextureGuid:
-      m_GuidLow: 2766350728639200943
-      m_GuidHigh: 12150088342509408939
+      m_GuidLow: 13349937961580266903
+      m_GuidHigh: 17608773052820716251
     m_Size: {x: 0.3, y: 0.3}
     m_SpecifySize: 1
-    m_Name: pineapple
+    m_Name: pineapple_slice
+    m_Texture: {fileID: 0}
+  - m_SerializedGuid:
+      m_GuidLow: 5301891275235942901
+      m_GuidHigh: 6845774132499134357
+    m_SerializedTextureGuid:
+      m_GuidLow: 1437910177921679529
+      m_GuidHigh: 8106545328055522680
+    m_Size: {x: 0.3, y: 0.3}
+    m_SpecifySize: 1
+    m_Name: butter
+    m_Texture: {fileID: 0}
+  - m_SerializedGuid:
+      m_GuidLow: 5280561235000599776
+      m_GuidHigh: 16760554376933191593
+    m_SerializedTextureGuid:
+      m_GuidLow: 1199237303713135911
+      m_GuidHigh: 3066959159701911035
+    m_Size: {x: 0.3, y: 0.3}
+    m_SpecifySize: 1
+    m_Name: egg
+    m_Texture: {fileID: 0}
+  - m_SerializedGuid:
+      m_GuidLow: 5724084905175082706
+      m_GuidHigh: 1958603152425802167
+    m_SerializedTextureGuid:
+      m_GuidLow: 17006928039648042186
+      m_GuidHigh: 5138468745182947977
+    m_Size: {x: 0.3, y: 0.3}
+    m_SpecifySize: 1
+    m_Name: flour
+    m_Texture: {fileID: 0}
+  - m_SerializedGuid:
+      m_GuidLow: 5268731000970352429
+      m_GuidHigh: 10677951172737816727
+    m_SerializedTextureGuid:
+      m_GuidLow: 6563041435947133842
+      m_GuidHigh: 6068079150484377705
+    m_Size: {x: 0.3, y: 0.3}
+    m_SpecifySize: 1
+    m_Name: spices
+    m_Texture: {fileID: 0}
+  - m_SerializedGuid:
+      m_GuidLow: 5112226289014170362
+      m_GuidHigh: 3396074662591341458
+    m_SerializedTextureGuid:
+      m_GuidLow: 10679376996882430267
+      m_GuidHigh: 16113216482659103401
+    m_Size: {x: 0.3, y: 0.3}
+    m_SpecifySize: 1
+    m_Name: sugar
     m_Texture: {fileID: 0}
