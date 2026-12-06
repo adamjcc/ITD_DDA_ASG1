@@ -12,3 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 10ee9763a1e12124daeb88f5ec36646f, type: 3}
   m_Name: sugar
   m_EditorClassIdentifier: Assembly-CSharp::IngredientDefinition
+  id: sugar
+  displayName: Sugar
+  prefab: {fileID: 8962223845890707750, guid: 6c74812b5e1af444fa7046f6c44bfe30, type: 3}
+  markerName: sugar
+  fact: sugar fact

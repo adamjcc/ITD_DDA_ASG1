@@ -12,3 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 10ee9763a1e12124daeb88f5ec36646f, type: 3}
   m_Name: butter
   m_EditorClassIdentifier: Assembly-CSharp::IngredientDefinition
+  id: butter
+  displayName: Butter
+  prefab: {fileID: 6355993637883870201, guid: 5e7e07ba8096b31468c8ff11901dd192, type: 3}
+  markerName: butter
+  fact: butter fact

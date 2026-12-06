@@ -2,28 +2,19 @@ using UnityEngine;
 
 public class IngredientView : MonoBehaviour
 {
-    IngredientDefinition Definition { get; }
+    public IngredientDefinition Definition { get; private set; }
 
-    void Init(IngredientDefinition def)
+    public bool IsVisible { get; private set; }
+
+    public void Init(IngredientDefinition def) // stores definition & names the GameObject after its id, helps when debugging
     {
-
+        Definition = def;
+        gameObject.name = def.id;
     }
 
-    void SetVisible(bool visible)
+    public void SetVisible(bool visible) // stores the flag + turns the GameObject on / off
     {
-
-    }
-
-
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
-    void Start()
-    {
-
-    }
-
-    // Update is called once per frame
-    void Update()
-    {
-
+        IsVisible = visible;
+        gameObject.SetActive(visible);
     }
 }

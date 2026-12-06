@@ -726,6 +726,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 2512387470528047719, guid: 48cb3fb68c91eb94999fd99957eb0cae, type: 3}
       insertIndex: -1
       addedObject: {fileID: 331264288}
+    - targetCorrespondingSourceObject: {fileID: 2512387470528047719, guid: 48cb3fb68c91eb94999fd99957eb0cae, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 331264295}
   m_SourcePrefab: {fileID: 100100000, guid: 48cb3fb68c91eb94999fd99957eb0cae, type: 3}
 --- !u!114 &331264286 stripped
 MonoBehaviour:
@@ -776,6 +779,26 @@ MonoBehaviour:
   m_SerializedLibrary: {fileID: 11400000, guid: 27bda061e5300424db355420c9b94a44, type: 2}
   m_MaxNumberOfMovingImages: 6
   m_TrackedImagePrefab: {fileID: 0}
+--- !u!114 &331264295
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 331264287}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f0d62620d0ef9ba49878b8371ad5b31d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::IngredientTracker
+  manager: {fileID: 331264289}
+  ingredients:
+  - {fileID: 11400000, guid: 759a5583e3b8a814aaabbe63fcef821d, type: 2}
+  - {fileID: 11400000, guid: 164bbf51824404c41b1a8c82dbc53314, type: 2}
+  - {fileID: 11400000, guid: 0ff5d3cf90cd0b94bbe3fcbbbfb7cbaa, type: 2}
+  - {fileID: 11400000, guid: 70d80bbd065d5f041a622e0b17c20913, type: 2}
+  - {fileID: 11400000, guid: 8630d84b19c8829408e9c378b1a8d3de, type: 2}
+  - {fileID: 11400000, guid: 0d308d65125e07e4ebd77c1b51855189, type: 2}
 --- !u!1 &436358032
 GameObject:
   m_ObjectHideFlags: 0
@@ -1490,6 +1513,50 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 754618719}
   m_CullTransparentMesh: 1
+--- !u!1 &918089305
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 918089307}
+  - component: {fileID: 918089306}
+  m_Layer: 0
+  m_Name: Debug
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &918089306
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 918089305}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7294f7051103bab47a599c4238ef058b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::IngredientEventLogger
+--- !u!4 &918089307
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 918089305}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -0.21669, y: 0, z: -0.49256}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &924749968
 GameObject:
   m_ObjectHideFlags: 0
@@ -2363,7 +2430,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!65 &1246733106
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -3567,6 +3634,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: butter
       objectReference: {fileID: 0}
+    - target: {fileID: 6355993637883870201, guid: 5e7e07ba8096b31468c8ff11901dd192, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 6501486821575302777, guid: 5e7e07ba8096b31468c8ff11901dd192, type: 3}
       propertyPath: m_LocalPosition.x
       value: 0
@@ -3664,6 +3735,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: pineapple
       objectReference: {fileID: 0}
+    - target: {fileID: 5293545096612082388, guid: 21c05da7228be1c4c9945a77d6cd1f34, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -3733,6 +3808,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: sugar
       objectReference: {fileID: 0}
+    - target: {fileID: 8962223845890707750, guid: 6c74812b5e1af444fa7046f6c44bfe30, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -3749,6 +3828,10 @@ PrefabInstance:
     - target: {fileID: 2553372350837679248, guid: b406931d4766cbc48800a508e040dcd3, type: 3}
       propertyPath: m_Name
       value: egg
+      objectReference: {fileID: 0}
+    - target: {fileID: 2553372350837679248, guid: b406931d4766cbc48800a508e040dcd3, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 2892637192789409322, guid: b406931d4766cbc48800a508e040dcd3, type: 3}
       propertyPath: m_LocalPosition.x
@@ -3807,6 +3890,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: spices
       objectReference: {fileID: 0}
+    - target: {fileID: 6494123151087612650, guid: 51cd002bf022e894a9d0c4c50391e3a4, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 8979097725640428791, guid: 51cd002bf022e894a9d0c4c50391e3a4, type: 3}
       propertyPath: m_LocalPosition.x
       value: 0
@@ -3863,6 +3950,10 @@ PrefabInstance:
     - target: {fileID: 3788151646596487951, guid: 8bd99df9155b8724b8bc20b6d6ffca38, type: 3}
       propertyPath: m_Name
       value: pineapple_slice
+      objectReference: {fileID: 0}
+    - target: {fileID: 3788151646596487951, guid: 8bd99df9155b8724b8bc20b6d6ffca38, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 6985914822215303357, guid: 8bd99df9155b8724b8bc20b6d6ffca38, type: 3}
       propertyPath: m_LocalPosition.x
@@ -3961,6 +4052,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: flour
       objectReference: {fileID: 0}
+    - target: {fileID: 6540859813250435574, guid: 8f86c69a5f91fb4479935eb48cd6a709, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -3983,3 +4078,4 @@ SceneRoots:
   - {fileID: 5373180649519713924}
   - {fileID: 4777604608637145895}
   - {fileID: 235236272552498012}
+  - {fileID: 918089307}

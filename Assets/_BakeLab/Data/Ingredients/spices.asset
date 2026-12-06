@@ -12,3 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 10ee9763a1e12124daeb88f5ec36646f, type: 3}
   m_Name: spices
   m_EditorClassIdentifier: Assembly-CSharp::IngredientDefinition
+  id: spices
+  displayName: Spices
+  prefab: {fileID: 6494123151087612650, guid: 51cd002bf022e894a9d0c4c50391e3a4, type: 3}
+  markerName: spices
+  fact: spices fact

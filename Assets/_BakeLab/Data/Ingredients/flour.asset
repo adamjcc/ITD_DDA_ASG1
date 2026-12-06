@@ -12,3 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 10ee9763a1e12124daeb88f5ec36646f, type: 3}
   m_Name: flour
   m_EditorClassIdentifier: Assembly-CSharp::IngredientDefinition
+  id: flour
+  displayName: Flour
+  prefab: {fileID: 6540859813250435574, guid: 8f86c69a5f91fb4479935eb48cd6a709, type: 3}
+  markerName: flour
+  fact: flour fact

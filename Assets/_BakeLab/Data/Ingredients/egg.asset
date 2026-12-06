@@ -12,3 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 10ee9763a1e12124daeb88f5ec36646f, type: 3}
   m_Name: egg
   m_EditorClassIdentifier: Assembly-CSharp::IngredientDefinition
+  id: egg
+  displayName: Egg
+  prefab: {fileID: 2553372350837679248, guid: b406931d4766cbc48800a508e040dcd3, type: 3}
+  markerName: egg
+  fact: egg fact

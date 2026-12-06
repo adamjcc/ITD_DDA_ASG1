@@ -12,3 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 10ee9763a1e12124daeb88f5ec36646f, type: 3}
   m_Name: pineapple_slice
   m_EditorClassIdentifier: Assembly-CSharp::IngredientDefinition
+  id: pineapple_slice
+  displayName: Pineapple Slice
+  prefab: {fileID: 3788151646596487951, guid: 8bd99df9155b8724b8bc20b6d6ffca38, type: 3}
+  markerName: pineapple_slice
+  fact: pineapple slice fact

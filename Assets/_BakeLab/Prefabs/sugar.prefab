@@ -11,6 +11,7 @@ GameObject:
   - component: {fileID: 8483084612919679761}
   - component: {fileID: 3612754750655386020}
   - component: {fileID: 6249563656400341436}
+  - component: {fileID: -3259588036667595728}
   m_Layer: 0
   m_Name: sugar
   m_TagString: Untagged
@@ -92,3 +93,15 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!114 &-3259588036667595728
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8962223845890707750}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9367f77441a75346be24137cb0a9319, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::IngredientView
