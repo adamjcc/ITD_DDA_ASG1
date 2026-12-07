@@ -128,7 +128,7 @@ public class IngredientTracker : MonoBehaviour
         view.transform.localPosition = Vector3.zero;
         view.transform.localRotation = Quaternion.identity;
         view.SetVisible(true);
-        IngredientAppeared?.Invoke(view);
+        IngredientAppeared?.Invoke(view); // "?." - only called if there are listeners (!null)
     }
 
     private void Hide(IngredientView view)

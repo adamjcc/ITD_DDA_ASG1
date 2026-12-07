@@ -10,4 +10,5 @@ public class IngredientDefinition : ScriptableObject
     public GameObject prefab;
     public string markerName;
     [TextArea] public string fact;
+    public IngredientPiece piecePrefab;
 }

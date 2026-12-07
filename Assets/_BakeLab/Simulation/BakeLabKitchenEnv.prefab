@@ -430,7 +430,7 @@ Transform:
   m_GameObject: {fileID: 3547616828543504509}
   serializedVersion: 2
   m_LocalRotation: {x: -0.38268402, y: -0, z: -0, w: 0.9238793}
-  m_LocalPosition: {x: -0.27, y: 0.5, z: 0.813}
+  m_LocalPosition: {x: -0.586, y: 0.5, z: 0.813}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -449,7 +449,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_Image: {fileID: 2800000, guid: 5137fd278bf910a4fbb5a9361b07902a, type: 3}
-  m_ImagePhysicalSizeMeters: {x: 0.3, y: 0.3}
+  m_ImagePhysicalSizeMeters: {x: 0.1, y: 0.1}
   m_QuadMesh: {fileID: 0}
   m_QuadMaterial: {fileID: 0}
   m_QuadMeshFilter: {fileID: 3584612270222976471}
@@ -558,7 +558,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_Image: {fileID: 2800000, guid: 3df0c0a97bb013f478155a8a063c8070, type: 3}
-  m_ImagePhysicalSizeMeters: {x: 0.3, y: 0.3}
+  m_ImagePhysicalSizeMeters: {x: 0.1, y: 0.1}
   m_QuadMesh: {fileID: 0}
   m_QuadMaterial: {fileID: 0}
   m_QuadMeshFilter: {fileID: 6274445819058282171}
@@ -997,13 +997,13 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 5096191978258102913}
   serializedVersion: 2
-  m_LocalRotation: {x: -0.00000022239493, y: -0.92388, z: -0.38268238, w: 0.00000053690803}
-  m_LocalPosition: {x: -0.214, y: 0.5, z: -0.812}
+  m_LocalRotation: {x: -0.3826824, y: -0.000002130866, z: -0.0000008419156, w: 0.92388004}
+  m_LocalPosition: {x: -0.123, y: 0.5, z: 0.813}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 4365528357719543085}
-  m_LocalEulerAnglesHint: {x: -45, y: -180, z: 0}
+  m_LocalEulerAnglesHint: {x: -45, y: 0, z: 0}
 --- !u!114 &7389530861261069704
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1017,7 +1017,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_Image: {fileID: 2800000, guid: dbcc6b929b695b1469509359d6253654, type: 3}
-  m_ImagePhysicalSizeMeters: {x: 0.3, y: 0.3}
+  m_ImagePhysicalSizeMeters: {x: 0.1, y: 0.1}
   m_QuadMesh: {fileID: 0}
   m_QuadMaterial: {fileID: 0}
   m_QuadMeshFilter: {fileID: 8567897908060765543}
@@ -1218,13 +1218,13 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 5866292907447769540}
   serializedVersion: 2
-  m_LocalRotation: {x: -0.00000022239493, y: -0.92388, z: -0.38268238, w: 0.00000053690803}
-  m_LocalPosition: {x: 0.262, y: 0.5, z: -0.812}
+  m_LocalRotation: {x: -0.3826824, y: -0.000002130866, z: -0.0000008419156, w: 0.92388004}
+  m_LocalPosition: {x: 0.046, y: 0.5, z: 0.812}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 4365528357719543085}
-  m_LocalEulerAnglesHint: {x: -45, y: -180, z: 0}
+  m_LocalEulerAnglesHint: {x: -45, y: 0, z: 0}
 --- !u!114 &3680146377109139838
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1238,7 +1238,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_Image: {fileID: 2800000, guid: 01a7b93bc4cc9434a972ddfd04a59ddf, type: 3}
-  m_ImagePhysicalSizeMeters: {x: 0.3, y: 0.3}
+  m_ImagePhysicalSizeMeters: {x: 0.1, y: 0.1}
   m_QuadMesh: {fileID: 0}
   m_QuadMaterial: {fileID: 0}
   m_QuadMeshFilter: {fileID: 8643491458962233824}
@@ -1474,7 +1474,7 @@ Transform:
   m_GameObject: {fileID: 7041204479257491268}
   serializedVersion: 2
   m_LocalRotation: {x: -0.38268402, y: -0, z: -0, w: 0.9238793}
-  m_LocalPosition: {x: 0.194, y: 0.5, z: 0.813}
+  m_LocalPosition: {x: -0.429, y: 0.5, z: 0.813}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -1493,7 +1493,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_Image: {fileID: 2800000, guid: 0bda1ccabef2ec0489aa135619824f47, type: 3}
-  m_ImagePhysicalSizeMeters: {x: 0.3, y: 0.3}
+  m_ImagePhysicalSizeMeters: {x: 0.1, y: 0.1}
   m_QuadMesh: {fileID: 0}
   m_QuadMaterial: {fileID: 0}
   m_QuadMeshFilter: {fileID: 6157332406893719999}
@@ -1730,13 +1730,13 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 8726390174817475117}
   serializedVersion: 2
-  m_LocalRotation: {x: -0.00000022239493, y: -0.92388, z: -0.38268238, w: 0.00000053690803}
-  m_LocalPosition: {x: -0.671, y: 0.5, z: -0.812}
+  m_LocalRotation: {x: -0.3826824, y: -0.000002130866, z: -0.0000008419156, w: 0.92388004}
+  m_LocalPosition: {x: -0.274, y: 0.5, z: 0.811}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 4365528357719543085}
-  m_LocalEulerAnglesHint: {x: -45, y: -180, z: 0}
+  m_LocalEulerAnglesHint: {x: -45, y: 0, z: 0}
 --- !u!114 &3928919232320684790
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1750,7 +1750,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_Image: {fileID: 2800000, guid: b8aebeaf0d542664ab52e33cf9c89da8, type: 3}
-  m_ImagePhysicalSizeMeters: {x: 0.3, y: 0.3}
+  m_ImagePhysicalSizeMeters: {x: 0.1, y: 0.1}
   m_QuadMesh: {fileID: 0}
   m_QuadMaterial: {fileID: 0}
   m_QuadMeshFilter: {fileID: 464913542314733453}
