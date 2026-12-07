@@ -58,7 +58,7 @@ public class IngredientView : MonoBehaviour
         }
         else
         {
-            Debug.LogWarning("Piece or resetButton are empty!");
+            Debug.LogWarning($"Piece or resetButton are empty! ({name}, {this})");
         }
     }
 }
