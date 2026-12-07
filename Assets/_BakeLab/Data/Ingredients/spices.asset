@@ -16,4 +16,5 @@ MonoBehaviour:
   displayName: Spices
   prefab: {fileID: 6494123151087612650, guid: 51cd002bf022e894a9d0c4c50391e3a4, type: 3}
   markerName: spices
-  fact: spices fact
+  fact: Cinnamon and cloves give traditional pineapple jam its warm, festive smell.
+  piecePrefab: {fileID: 3868597785671532041, guid: 9de1e4e3bf4ccf64abf607d135d686f1, type: 3}

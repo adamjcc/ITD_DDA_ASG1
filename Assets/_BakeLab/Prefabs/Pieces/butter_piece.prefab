@@ -13,6 +13,7 @@ GameObject:
   - component: {fileID: 5709551744526585353}
   - component: {fileID: 5135434492817843584}
   - component: {fileID: 589532968566557773}
+  - component: {fileID: 5445320092479398390}
   m_Layer: 0
   m_Name: butter_piece
   m_TagString: Untagged
@@ -30,7 +31,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 0.294785, y: 0.294785, z: 0.294785}
+  m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 5620451667980796783}
@@ -55,8 +56,8 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 0.62796235, y: 0.38307336, z: 1}
-  m_Center: {x: -0.00034418987, y: 0.19294387, z: 0}
+  m_Size: {x: 0.12162852, y: 0.07226044, z: 0.19076017}
+  m_Center: {x: -0.00055503845, y: 0.037537426, z: -0.0003690906}
 --- !u!54 &5709551744526585353
 Rigidbody:
   m_ObjectHideFlags: 0
@@ -184,7 +185,7 @@ MonoBehaviour:
   m_SmoothScale: 0
   m_SmoothScaleAmount: 8
   m_TightenScale: 0.1
-  m_ThrowOnDetach: 1
+  m_ThrowOnDetach: 0
   m_ThrowSmoothingDuration: 0.25
   m_ThrowSmoothingCurve:
     serializedVersion: 2
@@ -205,7 +206,7 @@ MonoBehaviour:
   m_ThrowAngularVelocityScale: 1
   m_ForceGravityOnDetach: 0
   m_UnparentTransformOnGrab: 1
-  m_RetainTransformParent: 1
+  m_RetainTransformParent: 0
   m_StartingSingleGrabTransformers: []
   m_StartingMultipleGrabTransformers: []
   m_AddDefaultGrabTransformers: 1
@@ -237,6 +238,18 @@ MonoBehaviour:
   m_Elasticity: 0.15
   m_EnableElasticBreakLimit: 0
   m_ElasticBreakLimit: 0.5
+--- !u!114 &5445320092479398390
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6355993637883870201}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6e6dd13ba7744914cb6cd5124c4ea551, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::IngredientPiece
 --- !u!1001 &9198475892336161311
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -246,12 +259,24 @@ PrefabInstance:
     m_TransformParent: {fileID: 6501486821575302777}
     m_Modifications:
     - target: {fileID: 3627744151775195504, guid: 4a609b67d2908c242a717286d2356d1f, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 0.19056375
+      objectReference: {fileID: 0}
+    - target: {fileID: 3627744151775195504, guid: 4a609b67d2908c242a717286d2356d1f, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 0.19056375
+      objectReference: {fileID: 0}
+    - target: {fileID: 3627744151775195504, guid: 4a609b67d2908c242a717286d2356d1f, type: 3}
+      propertyPath: m_LocalScale.z
+      value: 0.19056375
+      objectReference: {fileID: 0}
+    - target: {fileID: 3627744151775195504, guid: 4a609b67d2908c242a717286d2356d1f, type: 3}
       propertyPath: m_LocalPosition.x
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 3627744151775195504, guid: 4a609b67d2908c242a717286d2356d1f, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 0.1915
+      value: 0.0363
       objectReference: {fileID: 0}
     - target: {fileID: 3627744151775195504, guid: 4a609b67d2908c242a717286d2356d1f, type: 3}
       propertyPath: m_LocalPosition.z

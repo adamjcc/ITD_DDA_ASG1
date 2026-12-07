@@ -1,9 +1,9 @@
 using System;
-using System.Runtime.CompilerServices;
 using UnityEngine;
 using UnityEngine.XR.Interaction.Toolkit;
 using UnityEngine.XR.Interaction.Toolkit.Interactables;
 
+[RequireComponent(typeof(XRGrabInteractable))] // adds component to GameObject if doesn't exist
 public class IngredientPiece : MonoBehaviour
 {
     public static event Action<IngredientPiece> Released;
@@ -52,12 +52,13 @@ public class IngredientPiece : MonoBehaviour
     private void OnGrabbed(SelectEnterEventArgs args)
     {
         // leave the card but stay where you are visually (which bool?), IsHome = false
+        gameObject.transform.SetParent(null, true);
         IsHome = false;
     }
 
     private void OnReleased(SelectExitEventArgs args)
     {
-        // raise Released for anyone listening (remember ?.Invoke)
-        // Released?.Invoke(IngredientPiece piece);
+        // raise Released for anyone listening (invokes this IngredientPiece)
+        Released?.Invoke(this);
     }
 }

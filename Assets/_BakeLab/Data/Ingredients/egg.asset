@@ -16,4 +16,5 @@ MonoBehaviour:
   displayName: Egg
   prefab: {fileID: 2553372350837679248, guid: b406931d4766cbc48800a508e040dcd3, type: 3}
   markerName: egg
-  fact: egg fact
+  fact: Egg yolk binds the dough, and a brush of egg wash gives the golden shine.
+  piecePrefab: {fileID: 4339220802024249473, guid: 89ac765d7e4e12f4f95683d0235319e7, type: 3}

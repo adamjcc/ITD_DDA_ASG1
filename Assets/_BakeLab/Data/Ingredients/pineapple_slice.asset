@@ -14,6 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::IngredientDefinition
   id: pineapple_slice
   displayName: Pineapple Slice
-  prefab: {fileID: 3788151646596487951, guid: 8bd99df9155b8724b8bc20b6d6ffca38, type: 3}
+  prefab: {fileID: 41870109281434886, guid: 8bd99df9155b8724b8bc20b6d6ffca38, type: 3}
   markerName: pineapple_slice
-  fact: pineapple slice fact
+  fact: In Hokkien, pineapple is 'ong lai', which sounds like 'prosperity comes'.
+    That's why pineapple tarts are gifted.
+  piecePrefab: {fileID: 2734466395759469830, guid: 4781cde0e0c725d4795875bbbb38cdbf, type: 3}

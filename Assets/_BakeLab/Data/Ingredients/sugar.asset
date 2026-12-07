@@ -14,6 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::IngredientDefinition
   id: sugar
   displayName: Sugar
-  prefab: {fileID: 8962223845890707750, guid: 6c74812b5e1af444fa7046f6c44bfe30, type: 3}
+  prefab: {fileID: 1973969030758795014, guid: 6c74812b5e1af444fa7046f6c44bfe30, type: 3}
   markerName: sugar
-  fact: sugar fact
+  fact: Sugar helps the pineapple jam thicken and turn golden as it slowly cooks
+    down.
+  piecePrefab: {fileID: 4408933870848388180, guid: 543ff6351b7aa864b88601f095579bb5, type: 3}
