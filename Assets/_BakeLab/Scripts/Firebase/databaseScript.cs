@@ -146,7 +146,7 @@ public class databaseScript : MonoBehaviour
                     // COMPLETE: log user ID + name that was generated
                     Debug.Log($"SIGNUP: NEW User: {Username.text} - UserID: {user.UserId}");
 
-
+                    MenuNavigator.Instance.ShowByName("MainMenuPage");
                     //  SceneManager.LoadScene("GameScene");
                 }
             });
@@ -233,6 +233,8 @@ public class databaseScript : MonoBehaviour
                                var player = JsonUtility.FromJson<Player>(json);
 
                                Debug.Log($"Login complete! Welcome {player.username}");
+
+                               MenuNavigator.Instance.ShowByName("MainMenuPage");
                            }
                        });
                 }

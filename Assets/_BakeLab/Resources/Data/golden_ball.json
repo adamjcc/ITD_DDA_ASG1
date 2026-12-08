@@ -1,0 +1,42 @@
+{
+  "id": "golden_ball",
+  "name": "Golden Pineapple Ball",
+  "steps": [
+    {
+      "title": "Prepare the pineapple",
+      "instruction": "Drag the pineapple slice into the bowl.",
+      "ingredients": ["pineapple_slice"],
+      "action": "add"
+    },
+    {
+      "title": "Cook the jam",
+      "instruction": "Add sugar and spices, then hold to stir.",
+      "ingredients": ["sugar", "spices"],
+      "action": "stir"
+    },
+    {
+      "title": "Rub in the butter",
+      "instruction": "Add flour and butter to make a crumbly mix.",
+      "ingredients": ["flour", "butter"],
+      "action": "add"
+    },
+    {
+      "title": "Make the dough",
+      "instruction": "Add the egg to bind the dough.",
+      "ingredients": ["egg"],
+      "action": "add"
+    },
+    {
+      "title": "Egg wash",
+      "instruction": "Add the egg again to glaze the pineapple balls.",
+      "ingredients": ["egg"],
+      "action": "add"
+    },
+    {
+      "title": "Bake",
+      "instruction": "Put the tray in the oven and take it out when golden.",
+      "ingredients": [],
+      "action": "bake"
+    }
+  ]
+}

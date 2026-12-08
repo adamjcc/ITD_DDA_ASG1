@@ -27,7 +27,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 0.7412752, y: 0.7412752, z: 0.7412752}
+  m_LocalScale: {x: 0.47709134, y: 0.47709134, z: 0.47709134}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 1857732825174133128}
@@ -407,15 +407,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5197072178744481900, guid: 15921bb9ec382c949b50c3644cfca444, type: 3}
       propertyPath: m_LocalScale.x
-      value: 0.0014043874
+      value: 0.0016847717
       objectReference: {fileID: 0}
     - target: {fileID: 5197072178744481900, guid: 15921bb9ec382c949b50c3644cfca444, type: 3}
       propertyPath: m_LocalScale.y
-      value: 0.0014043874
+      value: 0.0016847717
       objectReference: {fileID: 0}
     - target: {fileID: 5197072178744481900, guid: 15921bb9ec382c949b50c3644cfca444, type: 3}
       propertyPath: m_LocalScale.z
-      value: 0.0014043874
+      value: 0.0016847717
       objectReference: {fileID: 0}
     - target: {fileID: 5197072178744481900, guid: 15921bb9ec382c949b50c3644cfca444, type: 3}
       propertyPath: m_LocalPosition.x
@@ -451,7 +451,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5197072178744481900, guid: 15921bb9ec382c949b50c3644cfca444, type: 3}
       propertyPath: m_AnchoredPosition.y
-      value: 0.021
+      value: -0.024
       objectReference: {fileID: 0}
     - target: {fileID: 5197072178744481900, guid: 15921bb9ec382c949b50c3644cfca444, type: 3}
       propertyPath: m_LocalEulerAnglesHint.x
@@ -507,7 +507,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6844807058060563376, guid: 15921bb9ec382c949b50c3644cfca444, type: 3}
       propertyPath: m_AnchoredPosition.y
-      value: 232.6
+      value: 230
       objectReference: {fileID: 0}
     - target: {fileID: 6943530796507112999, guid: 15921bb9ec382c949b50c3644cfca444, type: 3}
       propertyPath: m_PresetInfoIsWorld

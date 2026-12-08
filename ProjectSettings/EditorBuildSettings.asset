@@ -6,6 +6,9 @@ EditorBuildSettings:
   serializedVersion: 2
   m_Scenes:
   - enabled: 1
+    path: Assets/Scenes/BakeLab_UI.unity
+    guid: a7bbf6e90b1dfab4593bcf0ff804dc79
+  - enabled: 1
     path: Assets/Scenes/BakeLab_Main.unity
     guid: 4755b35b590504809a7525fd2109c2e2
   m_configObjects:
