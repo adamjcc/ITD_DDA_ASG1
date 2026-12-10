@@ -18,9 +18,16 @@ public class MenuNavigator : MonoBehaviour
     [Tooltip("The page shown when the scene starts.")]
     [SerializeField] GameObject startPage;
 
+    [Tooltip("Shown at start instead of the start page when someone is already signed in.")]
+    [SerializeField] string homePageName = "MainMenuPage";
+
     // Pages we've left, newest on top. Back() pops from here.
     readonly Stack<GameObject> history = new Stack<GameObject>();
     GameObject current;
+
+    // The page that was open when we left this scene. Static, so it survives loading
+    // BakeLab_Main and coming back: "Back to menu" returns to the main menu, not the login page.
+    static string lastPageName;
 
     void Awake()
     {
@@ -29,10 +36,34 @@ public class MenuNavigator : MonoBehaviour
 
     void Start()
     {
-        // Start clean: hide everything, then show the first page.
+        // Start clean: hide everything, then show the right first page:
+        // the page we left from, else the home page if already signed in, else the start page.
         foreach (GameObject p in pages) p.SetActive(false);
-        current = startPage;
-        if (current != null) current.SetActive(true);
+        string resume = lastPageName ?? (DataManager.IsSignedIn ? homePageName : null);
+        current = FindPage(resume) ?? startPage;
+        if (current != null)
+        {
+            current.SetActive(true);
+            lastPageName = current.name;
+        }
+    }
+
+    GameObject FindPage(string pageName)
+    {
+        if (string.IsNullOrEmpty(pageName)) return null;
+        foreach (GameObject p in pages)
+        {
+            if (p != null && p.name == pageName) return p;
+        }
+        return null;
+    }
+
+    // Every page change goes through here, so lastPageName is always right.
+    void SetCurrent(GameObject page)
+    {
+        current = page;
+        current.SetActive(true);
+        lastPageName = page.name;
     }
 
     void OnDestroy()
@@ -54,21 +85,15 @@ public class MenuNavigator : MonoBehaviour
             history.Push(current);
             current.SetActive(false);
         }
-        current = page;
-        current.SetActive(true);
+        SetCurrent(page);
     }
 
     /// <summary>Open a page by its name, e.g. "MainMenuPage". Handy from code.</summary>
     public void ShowByName(string pageName)
     {
-        foreach (GameObject p in pages)
-        {
-            if (p.name == pageName)
-            {
-                Show(p); return;
-            }
-        }
-        Debug.LogWarning("MenuNavigator no page called " + pageName);
+        GameObject page = FindPage(pageName);
+        if (page != null) Show(page);
+        else Debug.LogWarning("MenuNavigator no page called " + pageName);
     }
 
     /// <summary>Go back to the previous page.</summary>
@@ -76,8 +101,7 @@ public class MenuNavigator : MonoBehaviour
     {
         if (history.Count == 0) return;
         current.SetActive(false);
-        current = history.Pop();
-        current.SetActive(true);
+        SetCurrent(history.Pop());
     }
 
     /// <summary>Jump to a page and forget the history (e.g. after signing out).</summary>
@@ -88,8 +112,6 @@ public class MenuNavigator : MonoBehaviour
         {
             current.SetActive(false);
         }
-
-        current = page;
-        current.SetActive(true);
+        SetCurrent(page);
     }
 }

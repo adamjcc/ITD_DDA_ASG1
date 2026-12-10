@@ -1061,6 +1061,14 @@ PrefabInstance:
       propertyPath: m_AnchoredPosition.y
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 455672438937919610, guid: fabcf5d12aa1e7646ae79eea04f4ce6d, type: 3}
+      propertyPath: m_fontColor32.rgba
+      value: 4280308618
+      objectReference: {fileID: 0}
+    - target: {fileID: 455672438937919610, guid: fabcf5d12aa1e7646ae79eea04f4ce6d, type: 3}
+      propertyPath: m_TextStyleHashCode
+      value: -1183493901
+      objectReference: {fileID: 0}
     - target: {fileID: 1220880829029882881, guid: fabcf5d12aa1e7646ae79eea04f4ce6d, type: 3}
       propertyPath: m_SizeDelta.y
       value: 0
@@ -1088,6 +1096,14 @@ PrefabInstance:
     - target: {fileID: 1264029310143418507, guid: fabcf5d12aa1e7646ae79eea04f4ce6d, type: 3}
       propertyPath: m_AnchoredPosition.y
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1281019765246671307, guid: fabcf5d12aa1e7646ae79eea04f4ce6d, type: 3}
+      propertyPath: m_fontColor32.rgba
+      value: 4279720630
+      objectReference: {fileID: 0}
+    - target: {fileID: 1281019765246671307, guid: fabcf5d12aa1e7646ae79eea04f4ce6d, type: 3}
+      propertyPath: m_TextStyleHashCode
+      value: -1183493901
       objectReference: {fileID: 0}
     - target: {fileID: 1359159898193661174, guid: fabcf5d12aa1e7646ae79eea04f4ce6d, type: 3}
       propertyPath: m_AnchorMax.y
@@ -1236,6 +1252,14 @@ PrefabInstance:
     - target: {fileID: 3668189608265567909, guid: fabcf5d12aa1e7646ae79eea04f4ce6d, type: 3}
       propertyPath: m_AnchoredPosition.y
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3821935859042967539, guid: fabcf5d12aa1e7646ae79eea04f4ce6d, type: 3}
+      propertyPath: m_fontColor32.rgba
+      value: 4281738533
+      objectReference: {fileID: 0}
+    - target: {fileID: 3821935859042967539, guid: fabcf5d12aa1e7646ae79eea04f4ce6d, type: 3}
+      propertyPath: m_TextStyleHashCode
+      value: -1183493901
       objectReference: {fileID: 0}
     - target: {fileID: 3962383483976705056, guid: fabcf5d12aa1e7646ae79eea04f4ce6d, type: 3}
       propertyPath: m_AnchorMax.y
@@ -1485,6 +1509,10 @@ PrefabInstance:
       propertyPath: m_AnchoredPosition.y
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 6968769279238354837, guid: fabcf5d12aa1e7646ae79eea04f4ce6d, type: 3}
+      propertyPath: m_fontColor32.rgba
+      value: 4281738533
+      objectReference: {fileID: 0}
     - target: {fileID: 7654838539272658354, guid: fabcf5d12aa1e7646ae79eea04f4ce6d, type: 3}
       propertyPath: m_AnchorMax.y
       value: 0
@@ -1532,6 +1560,10 @@ PrefabInstance:
     - target: {fileID: 7654873067615468749, guid: fabcf5d12aa1e7646ae79eea04f4ce6d, type: 3}
       propertyPath: m_AnchoredPosition.y
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7740312596326980450, guid: fabcf5d12aa1e7646ae79eea04f4ce6d, type: 3}
+      propertyPath: m_fontColor32.rgba
+      value: 4281738533
       objectReference: {fileID: 0}
     - target: {fileID: 7830497924746535349, guid: fabcf5d12aa1e7646ae79eea04f4ce6d, type: 3}
       propertyPath: m_AnchorMax.y
@@ -1849,6 +1881,8 @@ GameObject:
   m_Component:
   - component: {fileID: 1727871346}
   - component: {fileID: 1727871345}
+  - component: {fileID: 1727871347}
+  - component: {fileID: 1727871348}
   m_Layer: 0
   m_Name: _Managers
   m_TagString: Untagged
@@ -1887,6 +1921,33 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1727871347
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1727871344}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 849c182cbcb481548812dd7c516e3482, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::RecipeController
+  recipeId: golden_ball
+  autoCompleteActions: 1
+  debugIngredient: pineapple_slice
+--- !u!114 &1727871348
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1727871344}
+  m_Enabled: 0
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: aed9fe6ca68e3d8448a740e5d7d9f9ed, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::GameManager
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0

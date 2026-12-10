@@ -38,6 +38,14 @@ public class IngredientView : MonoBehaviour
         piece.ReturnHome();
     }
 
+    // Task 6 fallback (Add button): same result as dropping the piece in the bowl, without dragging
+    public void AddToBowl()
+    {
+        if (RecipeController.Instance == null || Worktable.Current == null || piece == null) return;
+        if (RecipeController.Instance.TryAdd(Definition.id)) piece.PlayIntoBowl(Worktable.Current.BowlPoint);
+        else Toast.Show("Not this step!");
+    }
+
     public void ShowInfo()
     {
         if (infoPanel.IsOpen)

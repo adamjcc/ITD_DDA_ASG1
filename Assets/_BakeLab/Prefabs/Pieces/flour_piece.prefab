@@ -232,8 +232,8 @@ MonoBehaviour:
   m_PlaneClassificationsList: 
   m_PlaneClassifications: 0
   m_UseInteractorOrientation: 0
-  m_MinScale: 0.25
-  m_MaxScale: 2
+  m_MinScale: 0.001
+  m_MaxScale: 100
   m_ScaleSensitivity: 0.75
   m_Elasticity: 0.15
   m_EnableElasticBreakLimit: 0
@@ -250,6 +250,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6e6dd13ba7744914cb6cd5124c4ea551, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::IngredientPiece
+  intoBowlSeconds: 0.3
 --- !u!1001 &2714802215975263493
 PrefabInstance:
   m_ObjectHideFlags: 0
