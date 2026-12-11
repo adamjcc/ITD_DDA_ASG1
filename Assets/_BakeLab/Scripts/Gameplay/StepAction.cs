@@ -36,11 +36,15 @@ public abstract class StepAction : MonoBehaviour
     private void OnEnable()
     {
         RecipeController.ActionRequested += OnActionRequested;
+        RecipeController.StepStarted += OnStepStarted;
+        RecipeController.BakeFinished += Close;
     }
 
     private void OnDisable()
     {
         RecipeController.ActionRequested -= OnActionRequested;
+        RecipeController.StepStarted -= OnStepStarted;
+        RecipeController.BakeFinished -= Close;
     }
 
     private void OnActionRequested(string action)
@@ -49,8 +53,22 @@ public abstract class StepAction : MonoBehaviour
         if (action == ActionName) Begin();
     }
 
+    // Safety net: if the step moved on WITHOUT this action finishing (the "Auto Complete Actions"
+    // debug toggle, or a restart), close the panel so it isn't left on screen.
+    private void OnStepStarted(int index, RecipeStep step) => Close();
+
+    private void Close()
+    {
+        if (panel == null || !panel.activeSelf) return;
+        panel.SetActive(false);
+        Cancel();
+    }
+
     /// <summary>Show this action's UI and get ready for input.</summary>
     protected abstract void Begin();
+
+    /// <summary>Optional: stop whatever the child was doing when the panel is closed early.</summary>
+    protected virtual void Cancel() { }
 
     /// <summary>Call from the child when the player has finished. quality: 0..1.</summary>
     protected void Finish(float quality)

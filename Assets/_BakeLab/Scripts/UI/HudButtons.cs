@@ -4,7 +4,7 @@ using UnityEngine.XR.ARFoundation;
 /// <summary>
 /// The small round HUD buttons, wired on the GameHUD prefab:
 ///   TopBar/PauseButton -> Pause, PauseCard/Card/ResumeButton -> Resume,
-///   HintButton -> Hint, ResetViewButton -> ResetView.
+///   HintButton -> Hint, ResetViewButton -> ResetView, TopBar/MuteButton -> ToggleMute.
 ///   (PauseCard/Card/MenuButton uses SceneLoader.Load("BakeLab_UI").)
 ///
 /// Time.timeScale = 0 freezes everything that uses Time.deltaTime (the timer, WaitForSeconds,
@@ -44,6 +44,28 @@ public class HudButtons : MonoBehaviour
         ARSession session = FindAnyObjectByType<ARSession>();
         if (session != null) session.Reset();
         Toast.Show("Scanning again...");
+    }
+
+    // ---- Mute (MuteButton, top bar): one tap = sound off, again = on. The icon shows the state.
+    [SerializeField] private UnityEngine.UI.Image muteIcon;
+    [SerializeField] private Sprite soundOnSprite;
+    [SerializeField] private Sprite soundOffSprite;
+
+    private void Start()
+    {
+        ShowMuteIcon();
+    }
+
+    public void ToggleMute()
+    {
+        AudioManager.ToggleMute();
+        ShowMuteIcon();
+        if (!AudioManager.Muted) AudioManager.Play("plop");   // a little "sound is back" blip
+    }
+
+    private void ShowMuteIcon()
+    {
+        if (muteIcon != null) muteIcon.sprite = AudioManager.Muted ? soundOffSprite : soundOnSprite;
     }
 
     // Safety: a paused game must never leak into the menu scene.

@@ -69,28 +69,37 @@ public class RecipeController : MonoBehaviour
         WorktablePlacer.WorktablePlaced -= OnWorktablePlaced;
     }
 
-    // Load the recipe JSON when the worktable is placed.
-    //
-    // TODO (Task 10, cloud recipe with offline fallback):
-    // 1. Move the 3 local-loading lines below into:  private Recipe LoadLocalRecipe() { ... return recipe; }
-    // 2. Then make this method:
-    //      DataManager.LoadRecipeJson(json =>
-    //      {
-    //          if (string.IsNullOrEmpty(json)) { Toast.Show("Offline: using the built-in recipe"); StartRecipe(LoadLocalRecipe()); }
-    //          else StartRecipe(JsonUtility.FromJson<Recipe>(json));
-    //      });
-    //    LoadRecipeJson (done) runs the callback exactly once, within 5 s, so no spinner is needed.
+    // Task 10: load the recipe from Firebase when the worktable is placed. If that fails or takes
+    // more than 5 s (no internet), use the copy in Resources. LoadRecipeJson always answers once,
+    // within 5 s, so no spinner is needed.
     private void OnWorktablePlaced(Worktable table)
+    {
+        DataManager.LoadRecipeJson(json =>
+        {
+            if (this == null) return;   // left the scene while loading
+
+            Recipe cloud = string.IsNullOrEmpty(json) ? null : JsonUtility.FromJson<Recipe>(json);
+            if (cloud != null && cloud.steps != null && cloud.steps.Length > 0)
+            {
+                StartRecipe(cloud);
+                return;
+            }
+
+            Toast.Show("Offline: using the built-in recipe");
+            StartRecipe(LoadLocalRecipe());
+        });
+    }
+
+    // The recipe shipped inside the app (Resources/Data/golden_ball.json): the offline fallback.
+    private Recipe LoadLocalRecipe()
     {
         TextAsset asset = Resources.Load<TextAsset>("Data/" + recipeId);
         if (asset == null)
         {
             Debug.LogError($"Recipe asset not found at Resources/Data/{recipeId}.", this);
-            return;
+            return null;
         }
-
-        Recipe recipe = JsonUtility.FromJson<Recipe>(asset.text);
-        StartRecipe(recipe);
+        return JsonUtility.FromJson<Recipe>(asset.text);
     }
 
     // Add time once per frame while the recipe is running.

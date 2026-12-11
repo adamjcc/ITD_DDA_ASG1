@@ -68,8 +68,7 @@ public class NeededArrow : MonoBehaviour
         }
 
         RecipeController recipe = RecipeController.Instance;
-        bool arrowSettingOn = PlayerPrefs.GetInt("arrow", 1) == 1;   // Settings > Guide arrow (SettingToggle)
-        bool needed = arrowSettingOn && recipe != null && recipe.IsNeeded(view.Definition.id);
+        bool needed = recipe != null && recipe.IsNeeded(view.Definition.id);
         if (arrow.activeSelf == needed) return;
 
         if (needed)

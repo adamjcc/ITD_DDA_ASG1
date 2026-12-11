@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using Firebase.Auth;
@@ -27,9 +27,7 @@ using UnityEngine;
 ///   recipes/golden_ball               the recipe JSON       (Task 10)
 ///   config                            announcement, announcementOn
 ///
-/// WHO WRITES WHAT HERE
-///   Claude (done): Init, IsSignedIn/Uid, Once, CreatePlayer, LoadRecentBakes, LoadRecipeJson
-///   YOU (TODO):    LoadPlayer, LoadLeaderboard, SaveBake, ListenForAnnouncement + OnConfigChanged
+/// All functions are written (LoadPlayer by you; the rest finished on Fri 11 Dec).
 ///   Test them with  Tools > BakeLab > Firebase self-test  in Play mode (see the roadmap).
 /// </summary>
 public static class DataManager
@@ -46,7 +44,8 @@ public static class DataManager
     public static bool IsSignedIn => FirebaseAuth.DefaultInstance.CurrentUser != null;
     public static string Uid => FirebaseAuth.DefaultInstance.CurrentUser?.UserId;
 
-    private static DatabaseReference Root => FirebaseDatabase.DefaultInstance.RootReference;
+    // Public so KitchenSession (the live kitchen) can reach kitchens/{code}.
+    public static DatabaseReference Root => FirebaseDatabase.DefaultInstance.RootReference;
     private static long Now => DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
     private static bool listeningForConfig;
 
@@ -113,23 +112,30 @@ public static class DataManager
     }
 
     /// <summary>
-    /// YOU WRITE (15 min). Read players/{uid} and turn it into a PlayerProfile.
+    /// Read players/{uid} and turn it into a PlayerProfile (null for guests, missing, or offline).
     /// Used by: the Profile page, and SaveBake (to compare with your old bests).
     /// </summary>
     public static void LoadPlayer(Action<PlayerProfile> done)
     {
-        // TODO:
-        // 1. Guests have no profile:  if (!IsSignedIn) { done?.Invoke(null); return; }
-        // 2. var finish = Once(done, null);
-        // 3. Root.Child("players").Child(Uid).GetValueAsync().ContinueWithOnMainThread(task =>
-        //    {
-        //        a. Failed, or nothing there?  if (!Succeeded(task) || !task.Result.Exists) { finish(null); return; }
-        //        b. string json = task.Result.GetRawJsonValue();
-        //        c. finish(JsonUtility.FromJson<PlayerProfile>(json));
-        //    });
-        // Same pattern as databaseScript's Login profile load (class lesson), just returned via 'finish'.
-        done?.Invoke(null); // placeholder (acts as "offline"): delete once written
+        if (!IsSignedIn)
+        {
+            done?.Invoke(null);
+            return;
+        }
+        var finish = Once(done, null);
+        Root.Child("players").Child(Uid)
+            .GetValueAsync().ContinueWithOnMainThread(task =>
+            {
+                if (!Succeeded(task) || !task.Result.Exists)
+                {
+                    finish(null);
+                    return;
+                }
+                string json = task.Result.GetRawJsonValue();
+                finish(JsonUtility.FromJson<PlayerProfile>(json));
+            });
     }
+
 
     /// <summary>Profile page: your newest bakes from players/{uid}/recent, newest first.</summary>
     public static void LoadRecentBakes(int count, Action<List<BakeResult>> done)
@@ -137,6 +143,9 @@ public static class DataManager
         if (!IsSignedIn) { done?.Invoke(new List<BakeResult>()); return; }
         var finish = Once(done, new List<BakeResult>());
 
+        // With the offline cache on, the first read of a NEW query can answer from the (empty)
+        // local copy before the server replies. KeepSynced keeps this player's data fresh instead.
+        Root.Child("players").Child(Uid).KeepSynced(true);
         Root.Child("players").Child(Uid).Child("recent")
             .OrderByChild("completedAt").LimitToLast(count)
             .GetValueAsync().ContinueWithOnMainThread(task =>
@@ -155,94 +164,108 @@ public static class DataManager
     // ------------------------------------------------------------------ leaderboard
 
     /// <summary>
-    /// YOU WRITE (20 min). The top 'count' scores, HIGHEST FIRST. Public: guests can read it too.
+    /// The top 'count' scores, HIGHEST FIRST. Public: guests can read it too.
     /// Used by: the Leaderboard page (podium + rows).
     /// </summary>
     public static void LoadLeaderboard(int count, Action<List<LeaderboardEntry>> done)
     {
-        // TODO:
-        // 1. var finish = Once(done, new List<LeaderboardEntry>());
-        // 2. Build the QUERY (sorted and cut on the server, so only 'count' rows are downloaded):
-        //      Root.Child("leaderboard").Child(RecipeId).OrderByChild("score").LimitToLast(count)
-        //    LimitToLast because OrderByChild sorts SMALLEST first; the best scores are at the end.
-        // 3. .GetValueAsync().ContinueWithOnMainThread(task =>
-        //    {
-        //        var list = new List<LeaderboardEntry>();
-        //        if (Succeeded(task))
-        //            foreach (DataSnapshot child in task.Result.Children)       // in score order
-        //            {
-        //                var entry = JsonUtility.FromJson<LeaderboardEntry>(child.GetRawJsonValue());
-        //                entry.uid = child.Key;                                    // the key IS the uid
-        //                list.Add(entry);
-        //            }
-        //        list.Reverse();                                                   // highest first
-        //        finish(list);
-        //    });
-        // Check: rules need  "leaderboard": { "$recipe": { ".indexOn": ["score"] } }  or Firebase warns.
-        done?.Invoke(new List<LeaderboardEntry>()); // placeholder (acts as "offline"): delete once written
+        var finish = Once(done, new List<LeaderboardEntry>());
+
+        // Sorted and cut ON THE SERVER, so only 'count' rows are downloaded.
+        // OrderByChild sorts smallest first, so the best scores are the LAST ones.
+        Root.Child("leaderboard").Child(RecipeId)
+            .OrderByChild("score").LimitToLast(count)
+            .GetValueAsync().ContinueWithOnMainThread(task =>
+            {
+                var list = new List<LeaderboardEntry>();
+                if (Succeeded(task))
+                {
+                    foreach (DataSnapshot child in task.Result.Children)   // in score order
+                    {
+                        var entry = JsonUtility.FromJson<LeaderboardEntry>(child.GetRawJsonValue());
+                        entry.uid = child.Key;                                // the key IS the uid
+                        list.Add(entry);
+                    }
+                }
+                else
+                {
+                    Debug.LogWarning("LoadLeaderboard failed: " + task.Exception);
+                }
+                list.Reverse();                                               // highest first
+                finish(list);
+            });
     }
 
     // ------------------------------------------------------------------ saving a bake
 
     /// <summary>
-    /// YOU WRITE (40 min, the important one). Save a finished bake in ONE multi-path update:
+    /// Save a finished bake in ONE multi-path update:
     /// the bake, the player's totals/bests, a recent copy, and the leaderboard only on a new best.
-    /// Caller (ResultsPanel) fills stars, timeSec, wrongDrops, score. You fill the rest.
+    /// Caller (ResultsPanel) fills stars, timeSec, wrongDrops, score. This fills the rest.
     /// </summary>
     public static void SaveBake(BakeResult result, Action<bool> done)
     {
-        // TODO:
-        // 1. Guests never write:  if (!IsSignedIn || result == null) { done?.Invoke(false); return; }
-        // 2. var finish = Once(done, false);
-        // 3. Load the old profile first (you need the username and the old bests):
-        //    LoadPlayer(profile =>
-        //    {
-        //        if (profile == null) profile = new PlayerProfile { username = "Baker" };  // no profile yet / offline
-        //
-        //        a. Fill in the rest of the result:
-        //           result.uid = Uid;  result.username = profile.username;
-        //           result.recipeId = RecipeId;  result.completedAt = Now;
-        //
-        //        b. One key for the new bake:  string key = Root.Child("bakes").Push().Key;
-        //           string me = "players/" + Uid + "/";
-        //
-        //        c. Every change goes in ONE dictionary. Keys are PATHS from the root:
-        //           var updates = new Dictionary<string, object>();
-        //           updates["bakes/" + key]          = result.ToDictionary();
-        //           updates[me + "recent/" + key]    = result.ToRecentDictionary();
-        //           updates[me + "totalBakes"]       = profile.totalBakes + 1;
-        //           updates[me + "lastBakeAt"]       = result.completedAt;
-        //           if (result.stars > profile.bestStars) updates[me + "bestStars"] = result.stars;
-        //           if (profile.bestTimeSec == 0 || result.timeSec < profile.bestTimeSec)
-        //               updates[me + "bestTimeSec"] = result.timeSec;
-        //
-        //        d. Leaderboard ONLY on a new personal best score:
-        //           if (result.score > profile.bestScore)
-        //           {
-        //               updates[me + "bestScore"] = result.score;
-        //               updates["leaderboard/" + RecipeId + "/" + Uid] = new LeaderboardEntry {
-        //                   username = profile.username,
-        //                   bestStars = Mathf.Max(result.stars, profile.bestStars),
-        //                   bestTimeSec = (profile.bestTimeSec == 0) ? result.timeSec : Mathf.Min(result.timeSec, profile.bestTimeSec),
-        //                   score = result.score }.ToDictionary();
-        //           }
-        //
-        //        e. Root.UpdateChildrenAsync(updates).ContinueWithOnMainThread(task =>
-        //           {
-        //               if (!Succeeded(task)) Debug.LogWarning("SaveBake failed: " + task.Exception);
-        //               finish(Succeeded(task));
-        //           });
-        //    });
-        //
-        // WHY ONE UPDATE: all paths change together or none do, so the leaderboard can never
-        // show a bake that isn't in bakes/ (atomic). The rules still check every path.
-        done?.Invoke(false); // placeholder (acts as "offline"): delete once written
+        // Guests never write.
+        if (!IsSignedIn || result == null)
+        {
+            done?.Invoke(false);
+            return;
+        }
+        var finish = Once(done, false);
+        string uid = Uid;   // keep it: the player could sign out while we wait
+
+        // Load the old profile first: we need the username and the old bests.
+        LoadPlayer(profile =>
+        {
+            if (profile == null) profile = new PlayerProfile { username = "Baker" };   // no profile yet / offline
+
+            // The caller filled stars, timeSec, wrongDrops and score. We fill the rest.
+            result.uid = uid;
+            result.username = string.IsNullOrEmpty(profile.username) ? "Baker" : profile.username;
+            result.recipeId = RecipeId;
+            result.completedAt = Now;
+
+            string key = Root.Child("bakes").Push().Key;   // one new id, used in two places
+            string me = "players/" + uid + "/";
+
+            // Every change in ONE dictionary. Keys are paths from the root.
+            var updates = new Dictionary<string, object>
+            {
+                ["bakes/" + key] = result.ToDictionary(),
+                [me + "recent/" + key] = result.ToRecentDictionary(),
+                [me + "totalBakes"] = profile.totalBakes + 1,
+                [me + "lastBakeAt"] = result.completedAt,
+            };
+            if (result.stars > profile.bestStars) updates[me + "bestStars"] = result.stars;
+            if (profile.bestTimeSec == 0 || result.timeSec < profile.bestTimeSec) updates[me + "bestTimeSec"] = result.timeSec;
+
+            // The leaderboard only changes on a new personal best score.
+            if (result.score > profile.bestScore)
+            {
+                updates[me + "bestScore"] = result.score;
+                updates["leaderboard/" + RecipeId + "/" + uid] = new LeaderboardEntry
+                {
+                    username = result.username,
+                    bestStars = Mathf.Max(result.stars, profile.bestStars),
+                    bestTimeSec = profile.bestTimeSec == 0 ? result.timeSec : Mathf.Min(result.timeSec, profile.bestTimeSec),
+                    score = result.score,
+                }.ToDictionary();
+            }
+
+            // WHY ONE UPDATE: all paths change together or none do (atomic), so the leaderboard
+            // can never show a bake that isn't in bakes/. The rules still check every path.
+            Root.UpdateChildrenAsync(updates).ContinueWithOnMainThread(task =>
+            {
+                if (!Succeeded(task)) Debug.LogWarning("SaveBake failed: " + task.Exception);
+                finish(Succeeded(task));
+            });
+        });
     }
 
     // ------------------------------------------------------------------ live announcement (Task 10)
 
     /// <summary>
-    /// YOU WRITE (15 min). Start listening to config ONCE (Init calls this at app start).
+    /// Start listening to config ONCE (Init calls this at app start).
     /// ValueChanged fires right away with the current value, then again on every change:
     /// this is what makes the admin's announcement appear live in the game.
     /// </summary>
@@ -250,20 +273,25 @@ public static class DataManager
     {
         if (listeningForConfig) return;
         listeningForConfig = true;
-        // TODO: Root.Child("config").ValueChanged += OnConfigChanged;
-        // (Never removed: a static class lives as long as the app, so one listener for the whole run.)
+        // Never removed: a static class lives as long as the app, so one listener for the whole run.
+        Root.Child("config").ValueChanged += OnConfigChanged;
     }
 
     private static void OnConfigChanged(object sender, ValueChangedEventArgs args)
     {
-        // TODO:
-        // 1. if (args.DatabaseError != null) { Debug.LogWarning(args.DatabaseError.Message); return; }
-        // 2. DataSnapshot config = args.Snapshot;
-        // 3. bool on = config.Child("announcementOn").Value is bool b && b;
-        //    string text = config.Child("announcement").Value as string;
-        // 4. CurrentAnnouncement = on && !string.IsNullOrWhiteSpace(text) ? text : "";
-        // 5. AnnouncementChanged?.Invoke(CurrentAnnouncement);
-        // Unity's Firebase SDK runs ValueChanged on the main thread, so the banner can update straight away.
+        if (args.DatabaseError != null)
+        {
+            Debug.LogWarning("Announcement listener: " + args.DatabaseError.Message);
+            return;
+        }
+
+        DataSnapshot config = args.Snapshot;
+        bool on = config.Child("announcementOn").Value is bool b && b;
+        string text = config.Child("announcement").Value as string;
+        CurrentAnnouncement = on && !string.IsNullOrWhiteSpace(text) ? text : "";
+
+        // Unity's Firebase SDK raises ValueChanged on the main thread, so listeners may touch UI.
+        AnnouncementChanged?.Invoke(CurrentAnnouncement);
     }
 
     // ------------------------------------------------------------------ cloud recipe (Task 10, done)

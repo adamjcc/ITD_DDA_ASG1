@@ -6,26 +6,18 @@ using UnityEngine;
 /// TASK 11: every sound in the game goes through here: AudioManager.Play("plop").
 /// Nobody else needs an AudioSource or a reference: the static Play finds the one instance.
 ///
-/// WHERE: prefab Assets/_BakeLab/Prefabs/AudioManager.prefab (already made: this script plus two
-///        AudioSources, "Sfx" and "Music"). Drag it into BakeLab_Main. Fill the 'sounds' list with
-///        your partner's clips (P2b) or Kenney Interface Sounds, using these keys:
-///          "scan"   marker found        -> IngredientTracker.IngredientAppeared
-///          "plop"   ingredient accepted -> RecipeController.IngredientAdded
-///          "nope"   wrong drop          -> BowlDropZone refused branch (call Play directly there)
-///          "chime"  step done           -> RecipeController.StepCompleted
-///          "ding"   bake done           -> RecipeController.BakeFinished
-///          "fanfare" results            -> ResultsPanel.OnEnable (call Play directly)
-///        plus a looping music clip on the Music source.
+/// WHERE: Prefabs/AudioManager.prefab (this script + "Sfx" and "Music" AudioSources), in BakeLab_Main.
+/// Keys used by the game:
+///   "scan"    marker found        (IngredientTracker.IngredientAppeared, here)
+///   "plop"    ingredient accepted (RecipeController.IngredientAdded, here)
+///   "nope"    wrong drop          (BowlDropZone / IngredientView call Play directly)
+///   "chime"   step done           (RecipeController.StepCompleted, here)
+///   "ding"    bake done           (RecipeController.BakeFinished, here)
+///   "fanfare" results             (ResultsPanel calls Play directly)
+/// plus a looping clip on the Music source. The clips in Audio/Sfx were generated for this game.
 ///
-/// MUTE: Settings toggles save PlayerPrefs "sfx" and "music" (1 = on, 0 = off). Read them in Awake.
-///       (The roadmap's older note says "muted"; use the same keys as SettingToggle.)
-///
-/// FUNCTIONS
-///   Awake          : singleton guard, build the key -> clip Dictionary (Task 2 pattern), read mute prefs.
-///   OnEnable/Disable : subscribe the 4 gameplay events to small handlers that call Play(...).
-///   Play (static)  : the public door: if (instance == null) return; instance.PlayInternal(key).
-///   PlayInternal   : look up the clip; sfx.PlayOneShot(clip). PlayOneShot lets sounds overlap.
-///   SetSfx / SetMusic : public, for live toggling from Settings (optional).
+/// MUTE: the speaker button on the game HUD calls ToggleMute. The choice is saved in PlayerPrefs
+/// ("muted", 1 = muted) so it's remembered next time. PlayerPrefs has no bool, so we store 1 or 0.
 /// </summary>
 public class AudioManager : MonoBehaviour
 {
@@ -46,53 +38,84 @@ public class AudioManager : MonoBehaviour
 
     private void Awake()
     {
-        // TODO:
-        // 1. if (instance != null && instance != this) { Destroy(gameObject); return; }  instance = this;
-        // 2. foreach (Sound s in sounds) if (s != null && s.clip != null && !string.IsNullOrEmpty(s.key)) byKey[s.key] = s;
-        // 3. sfx.mute   = PlayerPrefs.GetInt("sfx", 1) == 0;
-        //    music.mute = PlayerPrefs.GetInt("music", 1) == 0;
-        //    (the second argument is the default when the key was never saved: sound ON)
+        if (instance != null && instance != this)
+        {
+            Destroy(gameObject);
+            return;
+        }
+        instance = this;
+
+        // key -> sound, so Play is one dictionary lookup (same pattern as the ingredients in Task 2).
+        if (sounds != null)
+        {
+            foreach (Sound s in sounds)
+            {
+                if (s != null && s.clip != null && !string.IsNullOrEmpty(s.key)) byKey[s.key] = s;
+            }
+        }
+
+        ApplyMute();
+    }
+
+    /// <summary>True when the player turned sound off (remembered between launches).</summary>
+    public static bool Muted => PlayerPrefs.GetInt("muted", 0) == 1;   // 0 = default: sound ON
+
+    /// <summary>Speaker button: flip sound on/off for both effects and music.</summary>
+    public static void ToggleMute()
+    {
+        PlayerPrefs.SetInt("muted", Muted ? 0 : 1);
+        PlayerPrefs.Save();
+        if (instance != null) instance.ApplyMute();
+    }
+
+    private void ApplyMute()
+    {
+        if (sfx != null) sfx.mute = Muted;
+        if (music != null) music.mute = Muted;
     }
 
     private void OnDestroy()
     {
-        // TODO: if (instance == this) instance = null;
+        if (instance == this) instance = null;
     }
 
     private void OnEnable()
     {
-        // TODO: subscribe, e.g.
-        // IngredientTracker.IngredientAppeared += OnAppeared;     // private void OnAppeared(IngredientView v) => Play("scan");
-        // RecipeController.IngredientAdded     += OnAdded;        // (string id) => Play("plop")
-        // RecipeController.StepCompleted       += OnStepDone;     // (int i) => Play("chime")
-        // RecipeController.BakeFinished        += OnBakeDone;     // () => Play("ding")
+        IngredientTracker.IngredientAppeared += OnAppeared;
+        RecipeController.IngredientAdded += OnAdded;
+        RecipeController.StepCompleted += OnStepDone;
+        RecipeController.BakeFinished += OnBakeDone;
     }
 
     private void OnDisable()
     {
-        // TODO: the matching -= lines.
+        IngredientTracker.IngredientAppeared -= OnAppeared;
+        RecipeController.IngredientAdded -= OnAdded;
+        RecipeController.StepCompleted -= OnStepDone;
+        RecipeController.BakeFinished -= OnBakeDone;
     }
 
-    /// <summary>Play a sound by key from anywhere. Silently does nothing if there's no AudioManager.</summary>
+    private void OnAppeared(IngredientView view) => Play("scan");
+    private void OnAdded(string id) => Play("plop");
+    private void OnStepDone(int index) => Play("chime");
+    private void OnBakeDone() => Play("ding");
+
+    /// <summary>Play a sound by key from anywhere. Does nothing if there's no AudioManager.</summary>
     public static void Play(string key)
     {
-        // TODO: if (instance == null) return;  instance.PlayInternal(key);
+        if (instance == null) return;
+        instance.PlayInternal(key);
     }
 
+    // PlayOneShot lets sounds overlap (a plop and a chime at the same moment).
     private void PlayInternal(string key)
     {
-        // TODO:
-        // if (!byKey.TryGetValue(key, out Sound s)) { Debug.LogWarning("No sound called " + key); return; }
-        // sfx.PlayOneShot(s.clip, s.volume);
-    }
-
-    public void SetSfx(bool on)
-    {
-        // TODO (optional): sfx.mute = !on;
-    }
-
-    public void SetMusic(bool on)
-    {
-        // TODO (optional): music.mute = !on;
+        if (sfx == null) return;
+        if (!byKey.TryGetValue(key, out Sound s))
+        {
+            Debug.LogWarning("No sound called " + key);
+            return;
+        }
+        sfx.PlayOneShot(s.clip, s.volume);
     }
 }

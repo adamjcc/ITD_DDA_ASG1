@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using Firebase;
 using Firebase.Auth;
 using Firebase.Extensions;
@@ -23,12 +23,16 @@ public class databaseScript : MonoBehaviour
     public TMP_InputField Password;
     public TMP_Text errorMessage;
 
-    // Sign-up needs a username (3-16 characters, the database rule checks the same); login doesn't.
-    private bool CheckInputs(bool needUsername)
+    // Same rule as the website's sign-up form: new passwords need 8+ characters.
+    private const int MinPasswordLength = 8;
+
+    // Sign-up needs a username (3-16 characters, the database rule checks the same) and an
+    // 8+ character password. Login only needs SOME password, so older/shorter ones still work.
+    private bool CheckInputs(bool isSignup)
     {
         errorMessage.text = "";
         string name = Username.text.Trim();
-        if (needUsername && (name.Length < 3 || name.Length > 16))
+        if (isSignup && (name.Length < 3 || name.Length > 16))
         {
             errorMessage.text = "Please enter a username of 3 to 16 characters.";
             return false;
@@ -38,9 +42,14 @@ public class databaseScript : MonoBehaviour
             errorMessage.text = "Please enter an email address.";
             return false;
         }
-        if (Password.text.Length < 8)
+        if (Password.text.Length == 0)
         {
-            errorMessage.text = "Please enter a password of at least 8 characters.";
+            errorMessage.text = "Please enter a password.";
+            return false;
+        }
+        if (isSignup && Password.text.Length < MinPasswordLength)
+        {
+            errorMessage.text = "Please use a password of at least 8 characters.";
             return false;
         }
         return true;
@@ -57,7 +66,7 @@ public class databaseScript : MonoBehaviour
             case AuthError.MissingEmail: return "Please enter an email address.";
             case AuthError.InvalidEmail: return "Please enter a valid email address.";
             case AuthError.MissingPassword: return "Please enter a password.";
-            case AuthError.WeakPassword: return "That password is too weak. Try a longer one.";
+            case AuthError.WeakPassword: return "Please use a password of at least 8 characters.";
             case AuthError.EmailAlreadyInUse: return "That email already has an account. Try logging in.";
             case AuthError.WrongPassword:
             case AuthError.UserNotFound:
@@ -70,7 +79,7 @@ public class databaseScript : MonoBehaviour
 
     public void Signup()
     {
-        if (!CheckInputs(needUsername: true)) return;
+        if (!CheckInputs(isSignup: true)) return;
         string username = Username.text.Trim();
 
         FirebaseAuth.DefaultInstance
@@ -91,7 +100,7 @@ public class databaseScript : MonoBehaviour
 
     public void Login()
     {
-        if (!CheckInputs(needUsername: false)) return;
+        if (!CheckInputs(isSignup: false)) return;
 
         FirebaseAuth.DefaultInstance
             .SignInWithEmailAndPasswordAsync(Email.text, Password.text)

@@ -33,12 +33,15 @@ public class BakeResult
     public int wrongDrops;
     public int score;
     public long completedAt;    // epoch milliseconds
+    public int helpers;         // live kitchen: how many friends helped (0 = solo)
+    public string kitchenCode;  // live kitchen code, "" when solo
 
     public Dictionary<string, object> ToDictionary() => new Dictionary<string, object>
     {
         ["uid"] = uid, ["username"] = username, ["recipeId"] = recipeId,
         ["stars"] = stars, ["timeSec"] = timeSec, ["wrongDrops"] = wrongDrops,
         ["score"] = score, ["completedAt"] = completedAt,
+        ["helpers"] = helpers, ["kitchenCode"] = kitchenCode ?? "",
     };
 
     /// <summary>The short copy kept under the player, for the Profile page's "Recent bakes".</summary>

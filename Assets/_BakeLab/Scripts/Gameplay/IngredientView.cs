@@ -43,7 +43,7 @@ public class IngredientView : MonoBehaviour
     {
         if (RecipeController.Instance == null || Worktable.Current == null || piece == null) return;
         if (RecipeController.Instance.TryAdd(Definition.id)) piece.PlayIntoBowl(Worktable.Current.BowlPoint);
-        else Toast.Show("Not this step!");
+        else { Toast.Show("Not this step!"); AudioManager.Play("nope"); }
     }
 
     public void ShowInfo()

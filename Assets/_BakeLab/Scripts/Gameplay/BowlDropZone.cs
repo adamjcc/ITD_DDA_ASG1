@@ -71,6 +71,7 @@ public class BowlDropZone : MonoBehaviour
             inside.Remove(piece);
             piece.ReturnHome();
             Toast.Show("Not this step!");
+            AudioManager.Play("nope");
         }
     }
 }

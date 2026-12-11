@@ -4,29 +4,14 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 
 /// <summary>
-/// TASK 8 (+ U2 step 5): the end screen. Shows the time and 1–3 stars (popping in one by one),
-/// saves the bake through your partner's DataManager, and goes back to the menu.
+/// TASK 8: the end screen. Shows the time and 1-3 stars (popping in one by one), saves the
+/// bake through DataManager, and goes back to the menu.
 ///
-/// WHERE: already added on GameHUD/ResultsPanel and wired:
-///   timeLabel       -> Card/Stats/Time/Value       ("3:15")
-///   saveStatusLabel -> Card/Tip                    ("Saved to your account!" etc.)
-///   titleLabel      -> Card/Title                  (optional: "Golden batch!" / "Nice try!")
-///   filledStars     -> Card/Stars/Star0..2/Fill    (switched OFF; each has PopIn)
-///   guestNotice     -> Card/GuestNotice            (U2: only on for guests)
-/// The panel is switched OFF until ShowInState turns it on in the Results state.
+/// WHERE: on GameHUD/ResultsPanel, wired: timeLabel (Card/Stats/Time/Value), saveStatusLabel
+/// (Card/Tip), titleLabel (Card/Title), filledStars (Card/Stars/Star0..2/Fill, each with PopIn),
+/// guestNotice (Card/GuestNotice). The panel is OFF until ShowInState shows it in Results.
 ///
-/// THE KEY IDEA: OnEnable runs EXACTLY when the panel is shown, so do all the work there.
-/// No need to listen for BakeFinished here: GameManager already did, and ShowInState reacted.
-///
-/// SAVING: BakeResult (Data/FirebaseData.cs) + DataManager.SaveBake(result, ok => ...).
-/// Both exist now. SaveBake answers false until you write it, so you'll see "Couldn't save" until then.
-///
-/// FUNCTIONS
-///   OnEnable    : read the run's numbers from RecipeController, fill the labels, start RevealStars, Save.
-///   RevealStars : coroutine: switch the filled stars on one at a time, 0.2 s apart (PopIn does the bounce).
-///   Save        : the three-case save message (offline / saved / failed).
-///   BackToMenu  : public, for a button's On Click: load the menu scene.
-///   FormatTime  : helper: 195 seconds -> "3:15".
+/// THE KEY IDEA: OnEnable runs exactly when the panel is shown, so all the work happens there.
 /// </summary>
 public class ResultsPanel : MonoBehaviour
 {
@@ -40,62 +25,81 @@ public class ResultsPanel : MonoBehaviour
 
     private void OnEnable()
     {
-        // TODO:
-        // 1. RecipeController rc = RecipeController.Instance;  if (rc == null) return;
-        // 2. int stars = ScoreCalculator.Stars(rc.ElapsedSeconds, rc.WrongDrops, rc.BakeQuality);
-        // 3. timeLabel.text = FormatTime(rc.ElapsedSeconds);
-        //    (optional) titleLabel.text = stars == 3 ? "Golden batch!" : stars == 2 ? "Lovely tarts!" : "Nice try!";
-        // 4. Hide every filled star first (foreach ... SetActive(false)), THEN StartCoroutine(RevealStars(stars));
-        //    Hiding first matters for "Bake again" in the same session.
-        // 5. Guests: if (guestNotice != null) guestNotice.SetActive(!DataManager.IsSignedIn);
-        // 6. Save(stars, rc.ElapsedSeconds);
+        RecipeController rc = RecipeController.Instance;
+        if (rc == null) return;
+
+        int stars = ScoreCalculator.Stars(rc.ElapsedSeconds, rc.WrongDrops, rc.BakeQuality);
+        if (timeLabel != null) timeLabel.text = FormatTime(rc.ElapsedSeconds);
+        if (titleLabel != null) titleLabel.text = stars == 3 ? "Golden batch!" : stars == 2 ? "Lovely bake!" : "Nice try!";
+
+        // Hide every star first ("Bake again" reuses this panel), then reveal them one by one.
+        foreach (GameObject star in filledStars)
+        {
+            if (star != null) star.SetActive(false);
+        }
+        StartCoroutine(RevealStars(stars));
+
+        if (guestNotice != null) guestNotice.SetActive(!DataManager.IsSignedIn);
+        AudioManager.Play("fanfare");
+        Save(stars, rc.ElapsedSeconds, rc.WrongDrops);
     }
 
+    // The pause before each star makes it feel earned. PopIn on each star does the bounce.
     private IEnumerator RevealStars(int count)
     {
-        // TODO:
-        // for (int i = 0; i < count && i < filledStars.Length; i++)
-        // {
-        //     yield return new WaitForSeconds(starDelay);   // the pause makes each star feel earned
-        //     filledStars[i].SetActive(true);                // PopIn on the star plays the bounce
-        // }
-        // Note: WaitForSeconds stops if Time.timeScale is 0 (paused). That's fine here.
-        yield break; // delete once written
+        for (int i = 0; i < count && i < filledStars.Length; i++)
+        {
+            yield return new WaitForSeconds(starDelay);
+            if (filledStars[i] != null) filledStars[i].SetActive(true);
+        }
     }
 
-    private void Save(int stars, float seconds)
+    // Three cases: guest (not saved), saved, or failed (offline / rules).
+    private void Save(int stars, float seconds, int wrongDrops)
     {
-        // TODO:
-        // Case 1, guest (not signed in), including BakeLab_Main played on its own:
-        //     if (!DataManager.IsSignedIn) { saveStatusLabel.text = "Playing as a guest. Sign in to save your bakes."; return; }
-        // Otherwise build the result. You fill these 4; SaveBake fills uid, username, recipeId, completedAt:
-        //     RecipeController rc = RecipeController.Instance;
-        //     BakeResult result = new BakeResult {
-        //         stars = stars, timeSec = Mathf.RoundToInt(seconds),
-        //         wrongDrops = rc.WrongDrops, score = ScoreCalculator.Score(stars, seconds) };
-        //     saveStatusLabel.text = "Saving...";
-        //     DataManager.SaveBake(result, ok =>
-        //     {
-        //         // Case 2 / Case 3. The callback may arrive up to 5 s later:
-        //         // check 'this == null' first (the player may already have left the scene).
-        //         if (this == null) return;
-        //         saveStatusLabel.text = ok ? "Saved to your account!" : "Couldn't save. Check your connection.";
-        //     });
+        if (!DataManager.IsSignedIn)
+        {
+            SetStatus("Playing as a guest. Sign in to save your bakes.");
+            return;
+        }
+
+        // SaveBake fills uid, username, recipeId and completedAt.
+        var result = new BakeResult
+        {
+            stars = stars,
+            timeSec = Mathf.RoundToInt(seconds),
+            wrongDrops = wrongDrops,
+            score = ScoreCalculator.Score(stars, seconds),
+            // From the live kitchen, if there was one ("?." = "only if it's not null").
+            helpers = KitchenSession.Instance != null ? KitchenSession.Instance.HelperCount : 0,
+            kitchenCode = KitchenSession.Instance?.Code ?? "",
+        };
+
+        SetStatus("Saving...");
+        DataManager.SaveBake(result, ok =>
+        {
+            // The answer can arrive up to 5 s later, maybe after the player left the scene.
+            if (this == null) return;
+            SetStatus(ok ? "Saved to your account!" : "Couldn't save. Check your connection.");
+        });
+    }
+
+    private void SetStatus(string text)
+    {
+        if (saveStatusLabel != null) saveStatusLabel.text = text;
     }
 
     /// <summary>Button On Click: back to the menu scene.</summary>
     public void BackToMenu()
     {
-        // TODO: Time.timeScale = 1f;   (in case the game was paused)
-        //       SceneManager.LoadScene(menuSceneName);
-        // (MenuButton is currently wired to SceneLoader.Load("BakeLab_UI"), which does the same.
-        //  Point it here instead if you want this script to own it; either is fine.)
+        Time.timeScale = 1f;   // in case the game was paused
+        SceneManager.LoadScene(menuSceneName);
     }
 
+    // 195 seconds -> "3:15". ":00" pads to two digits, so 65 s is "1:05".
     private static string FormatTime(float seconds)
     {
-        // TODO: int s = Mathf.FloorToInt(seconds);  return $"{s / 60}:{s % 60:00}";
-        // ":00" pads to two digits, so 65 seconds is "1:05", not "1:5".
-        return "0:00";
+        int s = Mathf.FloorToInt(seconds);
+        return $"{s / 60}:{s % 60:00}";
     }
 }

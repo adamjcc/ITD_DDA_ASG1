@@ -48,23 +48,23 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::AudioManager
   sounds:
   - key: scan
-    clip: {fileID: 0}
-    volume: 1
+    clip: {fileID: 8300000, guid: b8d445b96e1ee79488ab8fec35455522, type: 3}
+    volume: 0.5
   - key: plop
-    clip: {fileID: 0}
-    volume: 1
+    clip: {fileID: 8300000, guid: e678bbe929c2dc54b893ed477e24fe4b, type: 3}
+    volume: 0.8
   - key: nope
-    clip: {fileID: 0}
-    volume: 1
+    clip: {fileID: 8300000, guid: d0c29672eb75dd54d87dd1ce0c2a61b4, type: 3}
+    volume: 0.6
   - key: chime
-    clip: {fileID: 0}
-    volume: 1
+    clip: {fileID: 8300000, guid: b0f2d289045260d45a33121e64b059ac, type: 3}
+    volume: 0.7
   - key: ding
-    clip: {fileID: 0}
-    volume: 1
+    clip: {fileID: 8300000, guid: af357f239b74c5048a6446fbef3c3159, type: 3}
+    volume: 0.8
   - key: fanfare
-    clip: {fileID: 0}
-    volume: 1
+    clip: {fileID: 8300000, guid: 05f5bd45b61962244821a1ee3dfa5c1d, type: 3}
+    volume: 0.8
   sfx: {fileID: 2731721378154004741}
   music: {fileID: 2835666943348876390}
 --- !u!1 &7340007856461252260
@@ -110,7 +110,7 @@ AudioSource:
   serializedVersion: 4
   OutputAudioMixerGroup: {fileID: 0}
   m_audioClip: {fileID: 0}
-  m_Resource: {fileID: 0}
+  m_Resource: {fileID: 8300000, guid: c67684c58d5d94f4f8ecad0b57770632, type: 3}
   m_PlayOnAwake: 1
   m_Volume: 0.35
   m_Pitch: 1
