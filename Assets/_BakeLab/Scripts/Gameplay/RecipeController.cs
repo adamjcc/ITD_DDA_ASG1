@@ -32,6 +32,8 @@ public class RecipeController : MonoBehaviour
     }
 
     [SerializeField] private string recipeId = "golden_ball";
+    /// <summary>The recipe's id ("golden_ball"). The cloud copy has no id field, so use this one.</summary>
+    public string RecipeId => recipeId;
     [SerializeField] private bool autoCompleteActions = true;   // placeholder until Task 9
     [SerializeField] private string debugIngredient = "pineapple_slice";
 

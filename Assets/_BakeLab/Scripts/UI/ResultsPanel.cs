@@ -41,6 +41,9 @@ public class ResultsPanel : MonoBehaviour
 
         if (guestNotice != null) guestNotice.SetActive(!DataManager.IsSignedIn);
         AudioManager.Play("fanfare");
+
+        // Finishing a bake unlocks its page in the menu's recipe book (only says so the first time).
+        if (RecipeBook.MarkCompleted(rc.RecipeId)) Toast.Show("Unlocked in your recipe book!");
         Save(stars, rc.ElapsedSeconds, rc.WrongDrops);
     }
 

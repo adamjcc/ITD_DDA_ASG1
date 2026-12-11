@@ -22,13 +22,13 @@
     },
     {
       "title": "Make the dough",
-      "instruction": "Add the egg to bind the dough.",
+      "instruction": "Add the first egg to bind the crumbs into a dough.",
       "ingredients": ["egg"],
       "action": "add"
     },
     {
       "title": "Egg wash",
-      "instruction": "Add the egg again to glaze the pineapple balls.",
+      "instruction": "Add the second egg to glaze the pineapple balls.",
       "ingredients": ["egg"],
       "action": "add"
     },

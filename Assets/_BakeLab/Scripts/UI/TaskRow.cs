@@ -26,12 +26,17 @@ public class TaskRow : MonoBehaviour
     [SerializeField] private Color highlight = new Color32(0xFC, 0xD9, 0xB3, 0x99);     // PrimarySoft, 60%
     [SerializeField] private Color inkText = new Color32(0x25, 0x25, 0x36, 0xFF);       // Ink
     [SerializeField] private Color doneText = new Color32(0x8A, 0x53, 0x20, 0xA6);      // CrustDeep, 65%
+    [SerializeField] private Color detailColor = new Color32(0xB6, 0x5A, 0x17, 0xFF);   // PrimaryDeep
 
-    public void Set(string text, int state)
+    // detail is the small second line ("Sugar + Spices, then stir"); empty for none.
+    public void Set(string text, string detail, int state)
     {
         if (label != null)
         {
-            label.text = text;
+            // <size> and <color> only change the second line; Done still strikes both through.
+            label.text = string.IsNullOrEmpty(detail)
+                ? text
+                : $"{text}\n<size=75%><color=#{ColorUtility.ToHtmlStringRGB(detailColor)}>{detail}</color></size>";
             label.font = state == Current && boldFont != null ? boldFont : normalFont != null ? normalFont : label.font;
             label.color = state == Done ? doneText : inkText;
             label.fontStyle = state == Done ? FontStyles.Strikethrough : FontStyles.Normal;

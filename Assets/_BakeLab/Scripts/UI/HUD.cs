@@ -151,7 +151,7 @@ public class HUD : MonoBehaviour
         RefreshPantry();
     }
 
-    // Build the checklist and cross out ingredients that were added.
+    // "Add:  Sugar  +  Spices" under the instruction, crossing out ingredients that were added.
     private void RefreshChecklist()
     {
         if (checklistLabel == null) return;
@@ -160,22 +160,57 @@ public class HUD : MonoBehaviour
         checklistLabel.gameObject.SetActive(hasItems);   // the bake step has nothing to list
         if (!hasItems) return;
 
-        StringBuilder checklist = new();
-        foreach (string id in step.ingredients)
+        StringBuilder checklist = new("<b>Add:</b>  ");
+        for (int i = 0; i < step.ingredients.Length; i++)
         {
-            if (checklist.Length > 0) checklist.Append("     ");
+            string id = step.ingredients[i];
+            if (i > 0) checklist.Append("  +  ");
 
-            if (added.Contains(id))
-            {
-                checklist.Append($"<color={DoneColor}><s>{NameOf(id)}</s></color>");
-            }
-            else
-            {
-                checklist.Append(NameOf(id));
-            }
+            string item = ItemName(stepIndex, id);
+            checklist.Append(added.Contains(id) ? $"<color={DoneColor}><s>{item}</s></color>" : item);
         }
 
         checklistLabel.text = checklist.ToString();
+    }
+
+    // The ingredient's name, plus "(1 of 2)" when the recipe uses it in more than one step,
+    // so the player knows the egg is needed twice: once for the dough, once for the wash.
+    private string ItemName(int index, string id)
+    {
+        RecipeStep[] steps = RecipeController.Instance?.CurrentRecipe?.steps;
+        if (steps == null) return NameOf(id);
+
+        int total = 0, nth = 0;
+        for (int i = 0; i < steps.Length; i++)
+        {
+            if (steps[i].ingredients == null) continue;
+            foreach (string needed in steps[i].ingredients)
+            {
+                if (needed != id) continue;
+                total++;
+                if (i <= index) nth = total;   // this step's use is the latest one counted so far
+            }
+        }
+        return total > 1 ? $"{NameOf(id)} ({nth} of {total})" : NameOf(id);
+    }
+
+    // The small second line on each task row: what goes in at that step.
+    private string RowDetail(RecipeStep[] steps, int index)
+    {
+        RecipeStep s = steps[index];
+        if (s.action == "bake") return "Tray into the oven";
+
+        StringBuilder detail = new();
+        if (s.ingredients != null)
+        {
+            foreach (string id in s.ingredients)
+            {
+                if (detail.Length > 0) detail.Append(" + ");
+                detail.Append(ItemName(index, id));
+            }
+        }
+        if (s.action == "stir") detail.Append(detail.Length > 0 ? ", then stir" : "Stir");
+        return detail.ToString();
     }
 
     // One row per recipe step: done, current or still to do.
@@ -194,7 +229,7 @@ public class HUD : MonoBehaviour
             if (!used) continue;
 
             int state = i < stepsDone ? TaskRow.Done : i == stepIndex ? TaskRow.Current : TaskRow.ToDo;
-            taskRows[i].Set(steps[i].title, state);
+            taskRows[i].Set(steps[i].title, RowDetail(steps, i), state);
         }
     }
 
