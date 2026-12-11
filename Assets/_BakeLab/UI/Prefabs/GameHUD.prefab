@@ -3325,8 +3325,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 1, y: 1}
   m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: -50, y: -150}
-  m_SizeDelta: {x: 430, y: 72}
+  m_AnchoredPosition: {x: -50, y: -196}
+  m_SizeDelta: {x: 380, y: 68}
   m_Pivot: {x: 1, y: 1}
 --- !u!222 &8328089344303099025
 CanvasRenderer:
@@ -3349,7 +3349,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0.14509805, g: 0.14509805, b: 0.21176471, a: 1}
+  m_Color: {r: 1, g: 0.99215686, b: 0.972549, a: 0.9490196}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -12101,7 +12101,7 @@ MonoBehaviour:
   m_fontColor32:
     serializedVersion: 2
     rgba: 4281738533
-  m_fontColor: {r: 1, g: 0.99215686, b: 0.972549, a: 1}
+  m_fontColor: {r: 0.14509805, g: 0.14509805, b: 0.21176471, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -16838,7 +16838,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 1, y: 1}
   m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: -50, y: -250}
+  m_AnchoredPosition: {x: -50, y: -284}
   m_SizeDelta: {x: 380, y: 120}
   m_Pivot: {x: 1, y: 1}
 --- !u!222 &3754840536280025330

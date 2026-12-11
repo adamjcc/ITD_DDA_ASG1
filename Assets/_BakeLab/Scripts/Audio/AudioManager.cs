@@ -6,7 +6,7 @@ using UnityEngine;
 /// TASK 11: every sound in the game goes through here: AudioManager.Play("plop").
 /// Nobody else needs an AudioSource or a reference: the static Play finds the one instance.
 ///
-/// WHERE: Prefabs/AudioManager.prefab (this script + "Sfx" and "Music" AudioSources), in BakeLab_Main.
+/// WHERE: Prefabs/AudioManager.prefab (this script + one "Sfx" AudioSource), in BakeLab_Main.
 /// Keys used by the game:
 ///   "scan"    marker found        (IngredientTracker.IngredientAppeared, here)
 ///   "plop"    ingredient accepted (RecipeController.IngredientAdded, here)
@@ -14,7 +14,7 @@ using UnityEngine;
 ///   "chime"   step done           (RecipeController.StepCompleted, here)
 ///   "ding"    bake done           (RecipeController.BakeFinished, here)
 ///   "fanfare" results             (ResultsPanel calls Play directly)
-/// plus a looping clip on the Music source. The clips in Audio/Sfx were generated for this game.
+/// Sound effects only (no background music). The clips in Audio/Sfx were generated for this game.
 ///
 /// MUTE: the speaker button on the game HUD calls ToggleMute. The choice is saved in PlayerPrefs
 /// ("muted", 1 = muted) so it's remembered next time. PlayerPrefs has no bool, so we store 1 or 0.
@@ -31,7 +31,6 @@ public class AudioManager : MonoBehaviour
 
     [SerializeField] private Sound[] sounds;
     [SerializeField] private AudioSource sfx;
-    [SerializeField] private AudioSource music;
 
     private static AudioManager instance;
     private readonly Dictionary<string, Sound> byKey = new();
@@ -60,7 +59,7 @@ public class AudioManager : MonoBehaviour
     /// <summary>True when the player turned sound off (remembered between launches).</summary>
     public static bool Muted => PlayerPrefs.GetInt("muted", 0) == 1;   // 0 = default: sound ON
 
-    /// <summary>Speaker button: flip sound on/off for both effects and music.</summary>
+    /// <summary>Speaker button: flip the sound effects on/off.</summary>
     public static void ToggleMute()
     {
         PlayerPrefs.SetInt("muted", Muted ? 0 : 1);
@@ -71,7 +70,6 @@ public class AudioManager : MonoBehaviour
     private void ApplyMute()
     {
         if (sfx != null) sfx.mute = Muted;
-        if (music != null) music.mute = Muted;
     }
 
     private void OnDestroy()

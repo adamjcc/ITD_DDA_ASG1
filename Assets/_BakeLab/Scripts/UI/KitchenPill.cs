@@ -31,6 +31,7 @@ public class KitchenPill : MonoBehaviour
         if (!show || label == null) return;
 
         int n = kitchen.HelperCount;
-        label.text = "Kitchen " + kitchen.Code + " · " + n + (n == 1 ? " helper" : " helpers");
+        // The code is what friends type, so it stands out in bold orange (PrimaryDeep).
+        label.text = "Kitchen <b><color=#B65A17>" + kitchen.Code + "</color></b> · " + n + (n == 1 ? " helper" : " helpers");
     }
 }
