@@ -2,7 +2,7 @@
 
 **ITD x DDA ASG1 · Made by Adam Clark and Isaiah Tsai**
 
-BakeLab AR is a phone AR game where you bake KELE's golden pineapple balls or open-faced pineapple tarts on any real table. One phone is the **kitchen**: it places a 3D worktable with a bowl, pot, tray and oven. The **ingredients** are image cards: printed, or shown on friends' phones through our website. Point the camera at a card and its 3D ingredient appears. Drag it into the bowl, hold to stir the jam, then slide the tray into the oven and take it out in the golden zone. Finish quickly and cleanly and you earn up to 3 stars, a spot on the live leaderboard, a new page in your recipe book and, when signed in, a KELE voucher ($5 for your first bake, $3 for your first 3-star bake).
+BakeLab AR is a phone AR game supporting the Singapore Heritage Brand, KELE, in engaging consumers through a meaningful, gamified approach using AR. In the game, you bake KELE's golden pineapple balls or open-faced pineapple tarts on any real table. One phone is the **kitchen**: it places a 3D worktable with a bowl, pot, tray and oven. The **ingredients** are image cards: printed, or shown on friends' phones through our website. Point the camera at a card and its 3D ingredient appears. Drag it into the bowl, hold to stir the jam, then slide the tray into the oven and take it out in the golden zone. Finish quickly and cleanly and you earn up to 3 stars, a spot on the live leaderboard, a new page in your recipe book and, when signed in, a KELE voucher ($5 for your first bake, $3 for your first 3-star bake).
 
 Behind the game is Firebase. Accounts work in the game and on the website, every bake is saved, the leaderboard and announcements update live, and friends can join your **live kitchen** from the website with a 4-character code. Their phone then shows the exact ingredient card you need next. KELE staff run everything from a live **admin dashboard** on the website.
 
@@ -259,4 +259,4 @@ Tested in the Unity Editor (Play mode tests for the recipe, the stir and oven mi
 ### Acknowledgements and Gen-AI use
 - KELE, for the inspiration and the story behind the tart.
 - Our ITD and DDA lecturers, for the brief and feedback.
-- **Claude (Anthropic)** was used as a tutor and assistant throughout: planning the design and roadmap, explaining Unity, AR Foundation and Firebase concepts, reviewing our code, writing parts of the later code and UI under deadline (explained line by line so we could present it), generating the sound effects and the pineapple ball model through scripts, and drafting this README. We checked and tested everything it produced.
+- **Claude (Anthropic)** was used as a tutor and assistant: planning, explaining concepts, reviewing code and acting as a learning assistant. We checked and tested everything, and made sure to use it to prioritise learning and explaining of difficult concepts, helping us in our growth.
