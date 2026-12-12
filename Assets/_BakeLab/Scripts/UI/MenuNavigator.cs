@@ -2,14 +2,11 @@ using System.Collections.Generic;
 using UnityEngine;
 
 /// <summary>
-/// Shows one menu page at a time and remembers where you came from,
-/// so Back buttons work like a phone app.
-/// Put it on one object in the scene, drag every page into "pages".
+/// shows one menu page at a time and remembers where you came from so Back works like a phone app
 /// </summary>
 public class MenuNavigator : MonoBehaviour
 {
-    // Lets other scripts (e.g. databaseScript after a login) reach the navigator
-    // without needing a drag-and-drop reference.
+    // so other scripts (eg databaseScript after login) can reach it without a drag and drop ref
     public static MenuNavigator Instance { get; private set; }
 
     [Tooltip("Every full-screen page under the Canvas.")]
@@ -21,12 +18,12 @@ public class MenuNavigator : MonoBehaviour
     [Tooltip("Shown at start instead of the start page when someone is already signed in.")]
     [SerializeField] string homePageName = "MainMenuPage";
 
-    // Pages we've left, newest on top. Back() pops from here.
+    // pages weve left, newest on top. Back pops from here
     readonly Stack<GameObject> history = new Stack<GameObject>();
     GameObject current;
 
-    // The page that was open when we left this scene. Static, so it survives loading
-    // BakeLab_Main and coming back: "Back to menu" returns to the main menu, not the login page.
+    // the page that was open when we left the scene. static so it survives going to BakeLab_Main and back,
+    // that way "back to menu" goes to the main menu and not the login page
     static string lastPageName;
 
     void Awake()
@@ -36,8 +33,7 @@ public class MenuNavigator : MonoBehaviour
 
     void Start()
     {
-        // Start clean: hide everything, then show the right first page:
-        // the page we left from, else the home page if already signed in, else the start page.
+        // hide everything then show the first page: the one we left from, else home if signed in, else the start page
         foreach (GameObject p in pages) p.SetActive(false);
         string resume = lastPageName ?? (DataManager.IsSignedIn ? homePageName : null);
         current = FindPage(resume) ?? startPage;
@@ -58,7 +54,7 @@ public class MenuNavigator : MonoBehaviour
         return null;
     }
 
-    // Every page change goes through here, so lastPageName is always right.
+    // every page change goes thru here so lastPageName is always right
     void SetCurrent(GameObject page)
     {
         current = page;
@@ -68,14 +64,14 @@ public class MenuNavigator : MonoBehaviour
 
     void OnDestroy()
     {
-        // Don't leave a dead reference behind when the scene unloads.
+        // dont leave a dead ref behind when the scene unloads
         if (Instance == this)
         {
             Instance = null;
         }
     }
 
-    /// <summary>Open a page. Button OnClick can call this and pass the page object.</summary>
+    /// <summary>open a page, buttons can call this and pass the page object</summary>
     public void Show(GameObject page)
     {
         if (page == null || page == current) return;
@@ -88,7 +84,7 @@ public class MenuNavigator : MonoBehaviour
         SetCurrent(page);
     }
 
-    /// <summary>Open a page by its name, e.g. "MainMenuPage". Handy from code.</summary>
+    /// <summary>open a page by name eg "MainMenuPage"</summary>
     public void ShowByName(string pageName)
     {
         GameObject page = FindPage(pageName);
@@ -96,15 +92,24 @@ public class MenuNavigator : MonoBehaviour
         else Debug.LogWarning("MenuNavigator no page called " + pageName);
     }
 
-    /// <summary>Go back to the previous page.</summary>
+    /// <summary>go back to the previous page</summary>
     public void Back()
     {
-        if (history.Count == 0) return;
+        if (history.Count > 0)
+        {
+            current.SetActive(false);
+            SetCurrent(history.Pop());
+            return;
+        }
+
+        // no history when we came back from another scene (eg the AR viewer), so go home instead
+        GameObject home = FindPage(homePageName);
+        if (home == null || home == current) return;
         current.SetActive(false);
-        SetCurrent(history.Pop());
+        SetCurrent(home);
     }
 
-    /// <summary>Jump to a page and forget the history (e.g. after signing out).</summary>
+    /// <summary>jump to a page and forget the history (eg after signing out)</summary>
     public void ShowAndClearHistory(GameObject page)
     {
         history.Clear();

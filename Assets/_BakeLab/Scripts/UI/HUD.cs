@@ -5,8 +5,7 @@ using UnityEngine;
 using UnityEngine.UI;
 
 /// <summary>
-/// Shows the recipe's state on the GameHUD. It never decides anything itself:
-/// it only listens to RecipeController and redraws (one owner of the state).
+/// draws the recipe state on the GameHUD. doesnt decide anything, just listens to RecipeController and redraws
 /// </summary>
 public class HUD : MonoBehaviour
 {
@@ -15,16 +14,17 @@ public class HUD : MonoBehaviour
     [SerializeField] private TMP_Text timerLabel;         // "3:12"
 
     [Header("Instruction card")]
-    [SerializeField] private GameObject instructionCard;  // hidden until the recipe starts
+    [SerializeField] private GameObject instructionCard;   // hidden until the recipe starts
     [SerializeField] private TMP_Text titleLabel;         // "Cook the jam"
     [SerializeField] private TMP_Text instructionLabel;
-    [SerializeField] private TMP_Text checklistLabel;     // "Sugar   Spices" (done ones struck through)
+    [SerializeField] private TMP_Text checklistLabel;   // "Sugar   Spices", done ones crossed out
 
     [Header("Task panel")]
+    [SerializeField] private TMP_Text recipeLabel;   // the panels title eg "Golden pineapple balls"
     [SerializeField] private TMP_Text countLabel;         // "2/6"
     [SerializeField] private TMP_Text progressLabel;      // "2 of 6 done"
-    [SerializeField] private RectTransform progressFill;  // the bar's Fill: we stretch its right edge (keeps the rounded pill ends)
-    [SerializeField] private TaskRow[] taskRows;          // one row per recipe step; spare rows get hidden
+    [SerializeField] private RectTransform progressFill;   // bar fill, we move its right edge so the rounded ends stay
+    [SerializeField] private TaskRow[] taskRows;   // one per step, spare ones get hidden
 
     [Header("Pantry")]
     [SerializeField] private PantryCardStatus[] pantryCards;
@@ -32,9 +32,9 @@ public class HUD : MonoBehaviour
     [Header("Setup")]
     [Tooltip("Hidden while you're still placing the worktable (task panel, step chip...).")]
     [SerializeField] private GameObject[] hideUntilStarted;
-    [SerializeField] private IngredientDefinition[] ingredients;   // the same 6 assets, for display names
+    [SerializeField] private IngredientDefinition[] ingredients;   // same 6 assets, for the display names
 
-    // Done ingredients use the deep orange so they read clearly on the cream card.
+    // done ingredients use the deep orange so they show up on the cream card
     private const string DoneColor = "#B65A17";
 
     private readonly Dictionary<string, string> namesById = new();
@@ -45,7 +45,7 @@ public class HUD : MonoBehaviour
     private int total;
     private bool finished;
 
-    // Look up each ingredient's display name by its ID, and start with the play UI hidden.
+    // map ingredient ids to display names and hide the play ui at the start
     private void Awake()
     {
         if (ingredients != null)
@@ -63,7 +63,6 @@ public class HUD : MonoBehaviour
         RefreshPantry();
     }
 
-    // Listen for changes to the recipe.
     private void OnEnable()
     {
         RecipeController.StepStarted += OnStepStarted;
@@ -72,7 +71,6 @@ public class HUD : MonoBehaviour
         RecipeController.BakeFinished += OnBakeFinished;
     }
 
-    // Stop listening when this HUD is disabled.
     private void OnDisable()
     {
         RecipeController.StepStarted -= OnStepStarted;
@@ -81,7 +79,7 @@ public class HUD : MonoBehaviour
         RecipeController.BakeFinished -= OnBakeFinished;
     }
 
-    // The timer counts every frame, so it's the one thing drawn in Update.
+    // timer changes every frame so its the only thing drawn in Update
     private void Update()
     {
         RecipeController rc = RecipeController.Instance;
@@ -91,7 +89,7 @@ public class HUD : MonoBehaviour
         timerLabel.text = $"{seconds / 60}:{seconds % 60:00}";
     }
 
-    // Show the new step and clear the previous step's checklist.
+    // show the new step and clear the last steps checklist
     private void OnStepStarted(int index, RecipeStep s)
     {
         step = s;
@@ -103,20 +101,19 @@ public class HUD : MonoBehaviour
 
         SetStartedUI(true);
         if (instructionCard != null) instructionCard.SetActive(true);
+        SetText(recipeLabel, RecipeChoice.NameOf(RecipeChoice.Current));
         SetText(stepLabel, $"Step {index + 1} of {total}");
         SetText(titleLabel, step.title);
         SetText(instructionLabel, step.instruction);
         Refresh();
     }
 
-    // Mark an accepted ingredient on the checklist.
     private void OnIngredientAdded(string id)
     {
         added.Add(id);
         Refresh();
     }
 
-    // Update the progress bar and request a completion toast.
     private void OnStepCompleted(int index)
     {
         stepsDone = index + 1;
@@ -124,7 +121,7 @@ public class HUD : MonoBehaviour
         Toast.Show($"Step {index + 1} done!");
     }
 
-    // The whole recipe is done: every row ticked, the card says so.
+    // whole recipe done, tick every row
     private void OnBakeFinished()
     {
         finished = true;
@@ -132,15 +129,16 @@ public class HUD : MonoBehaviour
         step = null;
         SetText(stepLabel, "All done!");
         SetText(titleLabel, "All done!");
-        SetText(instructionLabel, "Your pineapple tarts are out of the oven.");
+        string baked = RecipeChoice.ShortNameOf(RecipeChoice.Current);
+        SetText(instructionLabel, $"Your {baked} are out of the oven.");
         Refresh();
-        Toast.Show("Tarts are baked!");
+        Toast.Show($"Your {baked} are baked!");
     }
 
-    // Redraw everything that depends on the step from the same few numbers.
+    // redraw everything that depends on the step
     private void Refresh()
     {
-        // (float) matters: 2 / 6 is 0 in integer maths, so the bar would never move.
+        // the (float) matters, 2/6 is 0 in int maths so the bar would never move
         float progress = total > 0 ? stepsDone / (float)total : 0f;
         if (progressFill != null) progressFill.anchorMax = new Vector2(progress, 1f);
         SetText(countLabel, $"{stepsDone}/{total}");
@@ -151,13 +149,13 @@ public class HUD : MonoBehaviour
         RefreshPantry();
     }
 
-    // "Add:  Sugar  +  Spices" under the instruction, crossing out ingredients that were added.
+    // "Add: Sugar + Spices" under the instruction, added ones get crossed out
     private void RefreshChecklist()
     {
         if (checklistLabel == null) return;
 
         bool hasItems = !finished && step != null && step.ingredients != null && step.ingredients.Length > 0;
-        checklistLabel.gameObject.SetActive(hasItems);   // the bake step has nothing to list
+        checklistLabel.gameObject.SetActive(hasItems);   // bake step has nothing to list
         if (!hasItems) return;
 
         StringBuilder checklist = new("<b>Add:</b>  ");
@@ -173,8 +171,7 @@ public class HUD : MonoBehaviour
         checklistLabel.text = checklist.ToString();
     }
 
-    // The ingredient's name, plus "(1 of 2)" when the recipe uses it in more than one step,
-    // so the player knows the egg is needed twice: once for the dough, once for the wash.
+    // ingredient name plus "(1 of 2)" if the recipe uses it in more than one step, eg the egg goes in twice
     private string ItemName(int index, string id)
     {
         RecipeStep[] steps = RecipeController.Instance?.CurrentRecipe?.steps;
@@ -188,13 +185,13 @@ public class HUD : MonoBehaviour
             {
                 if (needed != id) continue;
                 total++;
-                if (i <= index) nth = total;   // this step's use is the latest one counted so far
+                if (i <= index) nth = total;   // this steps use is the latest one counted so far
             }
         }
         return total > 1 ? $"{NameOf(id)} ({nth} of {total})" : NameOf(id);
     }
 
-    // The small second line on each task row: what goes in at that step.
+    // small second line on each task row, what goes in at that step
     private string RowDetail(RecipeStep[] steps, int index)
     {
         RecipeStep s = steps[index];
@@ -213,7 +210,7 @@ public class HUD : MonoBehaviour
         return detail.ToString();
     }
 
-    // One row per recipe step: done, current or still to do.
+    // one row per step: done, current or to do
     private void RefreshRows()
     {
         if (taskRows == null) return;
@@ -233,7 +230,7 @@ public class HUD : MonoBehaviour
         }
     }
 
-    // Pantry chips: "Next" if the current step still wants it, "In bowl" if it's been used, else "Needed".
+    // pantry chips: Next if this step still needs it, In bowl if its been used, else Needed
     private void RefreshPantry()
     {
         if (pantryCards == null) return;
@@ -255,7 +252,7 @@ public class HUD : MonoBehaviour
         }
     }
 
-    // Was this ingredient part of a step that's already finished?
+    // was this ingredient in a step thats already finished
     private bool UsedBefore(RecipeStep[] steps, string id)
     {
         for (int i = 0; i < stepsDone && i < steps.Length; i++)
@@ -280,7 +277,7 @@ public class HUD : MonoBehaviour
 
     private string NameOf(string id) => namesById.TryGetValue(id, out string name) ? name : id;
 
-    // A missing Inspector reference shouldn't crash the recipe (errors inside an event stop the caller too).
+    // null check so a missing inspector ref doesnt crash the recipe (an error in an event stops the caller too)
     private static void SetText(TMP_Text label, string text)
     {
         if (label != null) label.text = text;

@@ -4,18 +4,9 @@ using UnityEngine.XR.Interaction.Toolkit;
 using UnityEngine.XR.Interaction.Toolkit.Interactors;
 
 /// <summary>
-/// TASK 9: the "Bake" step. Grab the tray, drop it into the oven (an XR Socket), watch the bar
-/// fill, and tap "Take out" while the bar is in the golden zone. Timing = BakeQuality = stars.
-///
-/// WHERE: Worktable prefab › OvenStation (always on, this script) with
-///   Socket (XR Socket Interactor, Interaction Layer "Tray" only; 'socket'),
-///   Glow (light + OvenGlow animation, OFF; 'glow'),
-///   OvenUI (world-space canvas, OFF; 'panel') › Bar/Fill ('bar'), Bar/Golden ('goldenZone'),
-///   TakeOutButton (On Click -> TakeOut).
-///
-/// The socket listener is added in Begin and removed when the tray goes in, because StepAction
-/// already owns OnEnable/OnDisable.
-/// Quality: inside the golden zone -> 1, within 0.1 of it -> 0.5, otherwise -> 0.2 (burnt or raw).
+/// the bake step: drop the tray into the oven (XR socket), watch the bar fill and tap Take out in the golden zone
+/// quality: in the golden zone = 1, within 0.1 of it = 0.5, otherwise 0.2 (burnt or raw)
+/// the socket listener is added in Begin and removed when the tray goes in cos StepAction already uses OnEnable/OnDisable
 /// </summary>
 public class OvenBake : StepAction
 {
@@ -40,7 +31,7 @@ public class OvenBake : StepAction
 
         if (socket == null) return;
         socket.selectEntered.AddListener(OnTrayInserted);
-        // A tray that's ALREADY in the socket won't fire selectEntered again.
+        // a tray thats already in the socket wont fire selectEntered again
         if (socket.hasSelection) OnTrayInserted(null);
     }
 
@@ -60,10 +51,10 @@ public class OvenBake : StepAction
         if (bar != null) bar.fillAmount = Mathf.Clamp01(timer / bakeSeconds);   // stays at 1 if left too long
     }
 
-    /// <summary>Take out button (On Click). Scores the timing and finishes the step.</summary>
+    /// <summary>take out button, scores the timing and finishes the step</summary>
     public void TakeOut()
     {
-        if (!baking) return;   // pressing it before the tray is in does nothing
+        if (!baking) return;   // does nothing before the tray is in
         baking = false;
 
         float t = bar != null ? bar.fillAmount : 0f;
@@ -78,7 +69,7 @@ public class OvenBake : StepAction
         Finish(quality);
     }
 
-    // The step ended without TakeOut (debug auto-complete or a restart): stop baking quietly.
+    // step ended without TakeOut (eg restart), stop baking quietly
     protected override void Cancel()
     {
         baking = false;

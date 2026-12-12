@@ -6,15 +6,9 @@ using TMPro;
 using UnityEngine;
 
 /// <summary>
-/// Login page (BakeLab_UI): sign up, log in, forgot password, sign out. Firebase AUTH only;
-/// the database part (the player profile) goes through DataManager.
-///
-/// Button wiring in BakeLab_UI (unchanged): Signup, Login, ForgotPassword, and SignOut on every Sign out button.
-/// "Continue as guest" just opens the main menu: a guest is simply "not signed in"
-/// (DataManager.IsSignedIn is false), so nothing is saved.
-///
-/// Firebase keeps the user signed in across scenes AND app launches, so MenuNavigator opens the
-/// main menu straight away when someone is already signed in.
+/// login page: sign up, log in, forgot password, sign out (firebase auth only, the profile goes thru DataManager)
+/// continue as guest just opens the menu, a guest is just someone not signed in so nothing gets saved
+/// firebase remembers the login across scenes and app launches so MenuNavigator skips straight to the menu
 /// </summary>
 public class databaseScript : MonoBehaviour
 {
@@ -23,11 +17,11 @@ public class databaseScript : MonoBehaviour
     public TMP_InputField Password;
     public TMP_Text errorMessage;
 
-    // Same rule as the website's sign-up form: new passwords need 8+ characters.
+    // same as the websites signup, new passwords need 8+ chars
     private const int MinPasswordLength = 8;
 
-    // Sign-up needs a username (3-16 characters, the database rule checks the same) and an
-    // 8+ character password. Login only needs SOME password, so older/shorter ones still work.
+    // signup needs a username (3-16 chars, db rules check this too) and an 8+ char password
+    // login just needs some password so older shorter ones still work
     private bool CheckInputs(bool isSignup)
     {
         errorMessage.text = "";
@@ -55,7 +49,7 @@ public class databaseScript : MonoBehaviour
         return true;
     }
 
-    // Turns a Firebase error into a friendly message. Never show the raw exception to players.
+    // turns a firebase error into a friendly message, never show players the raw exception
     private static string FriendlyError(AggregateException exception, string fallback)
     {
         Debug.LogWarning(exception);
@@ -92,7 +86,6 @@ public class databaseScript : MonoBehaviour
                     return;
                 }
 
-                Debug.Log($"SIGNUP: {username} ({task.Result.User.UserId})");
                 DataManager.CreatePlayer(username);   // players/{uid} with a fresh profile
                 MenuNavigator.Instance.ShowByName("MainMenuPage");
             });
@@ -112,7 +105,6 @@ public class databaseScript : MonoBehaviour
                     return;
                 }
 
-                Debug.Log($"LOGIN: {task.Result.User.UserId}");
                 MenuNavigator.Instance.ShowByName("MainMenuPage");
             });
     }
@@ -139,6 +131,5 @@ public class databaseScript : MonoBehaviour
     public void SignOut()
     {
         FirebaseAuth.DefaultInstance.SignOut();
-        Debug.Log("Signed out.");
     }
 }

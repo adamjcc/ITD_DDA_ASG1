@@ -5,37 +5,28 @@ using Firebase.Extensions;
 using UnityEngine;
 
 /// <summary>
-/// THE LIVE KITCHEN (host side). While a signed-in player bakes, this keeps one small record in
-/// Firebase, kitchens/{CODE}, up to date. Friends open pantry.html, type the code, and their
-/// phones react live ("the chef needs butter!"). Each friend's page adds itself under
-/// kitchens/{CODE}/helpers, and we count those to show "2 helpers" on the HUD.
-///
-/// WHERE: on the GameHUD prefab root (so it exists only in BakeLab_Main, for one bake).
-/// The HUD pill (SafeArea/KitchenPill) shows the code; KitchenPill.cs listens to 'Changed'.
-///
-/// THE BIG IDEA: this script never asks "what's happening?". The game already ANNOUNCES things
-/// with events (step started, ingredient added, card seen...). We listen to those events and
-/// copy the new facts into the database. Same pattern as AudioManager playing sounds.
-///
-/// LIFE OF A KITCHEN:
-///   1. Recipe starts (StepStarted 0)   -> pick a free 4-letter code, write the whole kitchen.
-///   2. Every game event                 -> write just the fields that changed (Push).
-///   3. Bake finished                    -> status "finished" + the result.
-///   4. Leaving the scene (OnDestroy)    -> delete the kitchen. If the app is killed or loses
-///      internet instead, Firebase deletes it for us (OnDisconnect), so no kitchen is left behind.
-/// Guests can't host (the database rules need a signed-in host), so for them this does nothing.
+/// the live kitchen (host side). while a signed in player bakes this keeps kitchens/{CODE} up to date,
+/// friends type the code on pantry.html and their phones update live (eg "the chef needs butter")
+/// it doesnt poll anything, it just listens to the game events and copies the new info into the db
+/// made when step 0 starts, deleted when the scene closes. if the app dies firebase deletes it (OnDisconnect)
+/// guests cant host cos the rules need a signed in host
 /// </summary>
 public class KitchenSession : MonoBehaviour
 {
     public static KitchenSession Instance { get; private set; }
 
-    /// <summary>Raised when the code or the helper count changes. The HUD pill listens.</summary>
+    /// <summary>fires when the code or helper count changes, the HUD pill listens</summary>
     public static event Action Changed;
 
-    public string Code { get; private set; }     // null until the kitchen exists
+    public string Code { get; private set; }   // null until the kitchen exists
     public int HelperCount { get; private set; }
 
-    // Letters that can't be confused (no I, L, O, 0, 1). Same list as the website and the rules.
+    /// <summary>everyone who joined this bake in join order, for the thank you on the results card</summary>
+    public IReadOnlyList<string> HelperNames => helperNames;
+    private readonly List<string> helperNames = new();
+    private readonly HashSet<string> seenHelpers = new();   // helper keys we already said hi to
+
+    // letters that cant be mixed up (no I L O 0 1), same as the website and rules
     private const string Alphabet = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
     private const int MaxTries = 5;
 
@@ -43,12 +34,12 @@ public class KitchenSession : MonoBehaviour
     private DatabaseReference helpersRef;
     private bool creating;
 
-    // What we remember about the bake, so each write can send a complete little map.
+    // what we remember about the bake so each write sends a full little map
     private readonly HashSet<string> addedThisStep = new();
-    private readonly Dictionary<string, int> used = new();   // ingredient -> times added (egg reaches 2)
-    private readonly HashSet<string> inView = new();         // markers the camera can see right now
+    private readonly Dictionary<string, int> used = new();   // ingredient -> times added (egg gets to 2)
+    private readonly HashSet<string> inView = new();   // markers the camera can see right now
 
-    // ------------------------------------------------------------------ setup
+    // ---------- setup
 
     private void Awake()
     {
@@ -75,19 +66,19 @@ public class KitchenSession : MonoBehaviour
         IngredientTracker.IngredientLost -= OnLost;
     }
 
-    // Leaving the scene (Back to menu / Bake again): close the kitchen properly.
+    // leaving the scene, close the kitchen properly
     private void OnDestroy()
     {
         if (Instance == this) Instance = null;
         if (helpersRef != null) helpersRef.ValueChanged -= OnHelpersChanged;   // stop listening
         if (kitchenRef != null)
         {
-            kitchenRef.OnDisconnect().Cancel();   // we're deleting it ourselves now
-            kitchenRef.RemoveValueAsync();        // helpers' pages see "The kitchen has closed"
+            kitchenRef.OnDisconnect().Cancel();   // we delete it ourselves now
+            kitchenRef.RemoveValueAsync();   // helpers pages show "the kitchen has closed"
         }
     }
 
-    // ------------------------------------------------------------------ game events -> database
+    // ---------- game events -> database
 
     private void OnStepStarted(int index, RecipeStep step)
     {
@@ -95,7 +86,7 @@ public class KitchenSession : MonoBehaviour
         if (index == 0)
         {
             used.Clear();
-            if (Code == null) { CreateKitchen(); return; }   // first time: make the room
+            if (Code == null) { CreateKitchen(); return; }   // first time, make the kitchen
         }
         Push(StepFields());
     }
@@ -112,7 +103,7 @@ public class KitchenSession : MonoBehaviour
         });
     }
 
-    // All ingredients are in: the chef is now stirring or baking.
+    // all ingredients in, chef is stirring or baking now
     private void OnActionRequested(string action)
     {
         Push(new Dictionary<string, object> { ["waitingFor"] = action, ["needed"] = null });
@@ -149,13 +140,13 @@ public class KitchenSession : MonoBehaviour
         });
     }
 
-    // ------------------------------------------------------------------ creating the kitchen
+    // ---------- creating the kitchen
 
     private void CreateKitchen()
     {
         if (!DataManager.IsSignedIn || creating) return;   // guests play solo
         creating = true;
-        // We need the chef's name for the helpers' screen ("amy's kitchen").
+        // need the chefs name for the helpers screen
         DataManager.LoadPlayer(profile =>
         {
             if (this == null) return;   // scene closed while we waited
@@ -164,7 +155,7 @@ public class KitchenSession : MonoBehaviour
         });
     }
 
-    // Pick a random code, check nobody is using it, then claim it. Up to 5 tries.
+    // pick a random code, check its free, then claim it. up to 5 tries
     private void TryCode(string hostName, int attempt)
     {
         if (attempt > MaxTries)
@@ -181,12 +172,12 @@ public class KitchenSession : MonoBehaviour
         {
             if (this == null) return;
             if (check.IsFaulted || check.IsCanceled) { creating = false; Debug.LogWarning("Kitchen: offline, playing solo."); return; }
-            if (check.Result.Exists) { TryCode(hostName, attempt + 1); return; }   // taken: try another
+            if (check.Result.Exists) { TryCode(hostName, attempt + 1); return; }   // taken, try another
 
             candidate.UpdateChildrenAsync(FullKitchen(hostName)).ContinueWithOnMainThread(write =>
             {
                 if (this == null) return;
-                // The rules refuse it if someone grabbed this code a moment earlier: just try again.
+                // rules refuse it if someone grabbed the code just before us, so try again
                 if (write.IsFaulted || write.IsCanceled) { TryCode(hostName, attempt + 1); return; }
                 OnKitchenCreated(code, candidate);
             });
@@ -199,14 +190,13 @@ public class KitchenSession : MonoBehaviour
         Code = code;
         kitchenRef = reference;
 
-        // If the app dies or loses internet, the SERVER deletes the kitchen for us.
+        // if the app dies or loses internet the server deletes the kitchen
         kitchenRef.OnDisconnect().RemoveValue();
 
-        // Count helpers live: this runs now, and again every time a helper joins, swipes or leaves.
+        // count helpers live, runs now and every time a helper joins/swipes/leaves
         helpersRef = kitchenRef.Child("helpers");
         helpersRef.ValueChanged += OnHelpersChanged;
 
-        Debug.Log("Kitchen open: " + code);
         Toast.Show("Kitchen " + code + " is open! Friends can join on the website.");
         Changed?.Invoke();
     }
@@ -215,27 +205,42 @@ public class KitchenSession : MonoBehaviour
     {
         if (args.DatabaseError != null) return;
         HelperCount = args.Snapshot != null ? (int)args.Snapshot.ChildrenCount : 0;
+
+        // say hi to anyone new. a helper who leaves and comes back has the same key so they only get greeted once
+        if (args.Snapshot != null)
+        {
+            foreach (DataSnapshot helper in args.Snapshot.Children)
+            {
+                if (!seenHelpers.Add(helper.Key)) continue;
+                string name = helper.Child("name").Value as string;
+                name = string.IsNullOrWhiteSpace(name) ? "A friend" : name.Trim();
+                helperNames.Add(name);
+                // noparse so a name like "<b>" shows as typed and doesnt turn into rich text
+                Toast.Show("<noparse>" + name + "</noparse> joined your kitchen!");
+                AudioManager.Play("chime");
+            }
+        }
         Changed?.Invoke();
     }
 
-    // ------------------------------------------------------------------ building the data
+    // ---------- building the data
 
-    // The whole kitchen, written once when it's created (spec §6.1).
+    // the whole kitchen, written once when its made
     private Dictionary<string, object> FullKitchen(string hostName)
     {
         var data = StepFields();
-        data["hostUid"] = DataManager.Uid;      // the rules check this is really us
+        data["hostUid"] = DataManager.Uid;   // rules check this is really us
         data["hostName"] = hostName;
         data["recipeId"] = DataManager.RecipeId;
         data["status"] = "baking";
         data["used"] = UsedMap();
         data["inView"] = SetToMap(inView);
-        data["createdAt"] = ServerValue.Timestamp;   // the server fills in its own clock time
+        data["createdAt"] = ServerValue.Timestamp;   // server fills in its own time
         data["updatedAt"] = ServerValue.Timestamp;
         return data;
     }
 
-    // Everything about the CURRENT step.
+    // everything about the current step
     private Dictionary<string, object> StepFields()
     {
         RecipeController rc = RecipeController.Instance;
@@ -252,7 +257,7 @@ public class KitchenSession : MonoBehaviour
         };
     }
 
-    // Ingredients this step still needs, as { "butter": true }. null = nothing needed.
+    // ingredients this step still needs as { "butter": true }, null = nothing
     private Dictionary<string, object> NeededMap()
     {
         RecipeStep step = RecipeController.Instance != null ? RecipeController.Instance.CurrentStep : null;
@@ -272,7 +277,7 @@ public class KitchenSession : MonoBehaviour
         return map.Count > 0 ? map : null;
     }
 
-    // Firebase has no "set" type, so a set is stored as { "id": true, ... }. Empty = null (deleted).
+    // firebase has no set type so a set is saved as { "id": true }, empty = null (deletes it)
     private static Dictionary<string, object> SetToMap(HashSet<string> set)
     {
         if (set.Count == 0) return null;
@@ -281,12 +286,12 @@ public class KitchenSession : MonoBehaviour
         return map;
     }
 
-    // ONE place that writes to the kitchen: add the time, then update only the given fields.
+    // the one place that writes to the kitchen, adds the time and only updates the given fields
     private void Push(Dictionary<string, object> changes)
     {
-        if (kitchenRef == null) return;   // no kitchen (guest, offline, or not created yet)
+        if (kitchenRef == null) return;   // no kitchen (guest, offline, or not made yet)
         changes["updatedAt"] = ServerValue.Timestamp;
-        kitchenRef.UpdateChildrenAsync(changes);   // fire and forget: Firebase queues it if offline
+        kitchenRef.UpdateChildrenAsync(changes);   // fire and forget, firebase queues it if offline
     }
 
     private static string RandomCode()

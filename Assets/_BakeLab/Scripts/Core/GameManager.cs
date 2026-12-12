@@ -1,25 +1,12 @@
 using System;
 using UnityEngine;
 
-/// <summary>The three moments of the Main scene. Only GameManager changes between them.</summary>
+/// <summary>the 3 states of the main scene, only GameManager changes them</summary>
 public enum GameState { PlaceTable, Baking, Results }
 
 /// <summary>
-/// TASK 8: the Main scene's "director". It owns ONE thing: which state the game is in.
-/// Panels never decide when to show themselves; they listen to StateChanged (see ShowInState).
-///
-/// WHERE: on _Managers in BakeLab_Main (next to RecipeController and WorktablePlacer).
-///        You add it yourself: select _Managers -> Add Component -> GameManager.
-///
-/// FLOW:  Start -> PlaceTable  --(WorktablePlacer.WorktablePlaced)-->  Baking
-///                              --(RecipeController.BakeFinished)-->    Results
-///
-/// FUNCTIONS
-///   Awake        : singleton guard (same pattern as RecipeController) + the Task 11 frame-rate line.
-///   OnEnable / OnDisable : subscribe / unsubscribe the two listeners.
-///   Start        : GoTo(GameState.PlaceTable) so every panel gets told the starting state.
-///   GoTo         : THE ONLY way to change state. Store it, then raise StateChanged.
-///   OnWorktablePlaced / OnBakeFinished : the two listeners; each is one GoTo call.
+/// keeps track of which state the main scene is in: PlaceTable -> Baking (table placed) -> Results (bake finished)
+/// panels dont decide when to show, they listen to StateChanged (see ShowInState)
 /// </summary>
 public class GameManager : MonoBehaviour
 {
@@ -37,7 +24,7 @@ public class GameManager : MonoBehaviour
         }
         Instance = this;
 
-        // The AR camera only runs at 30 fps anyway; rendering at 60 just heats the phone.
+        // AR camera only runs at 30fps anyway, 60 just heats up the phone
         Application.targetFrameRate = 30;
     }
 
@@ -64,11 +51,10 @@ public class GameManager : MonoBehaviour
     private void Start()
     {
         GoTo(GameState.PlaceTable);
-        // Why Start and not Awake? Panels subscribe in their OnEnable. By Start, every
-        // object's OnEnable has run, so nobody misses the first StateChanged.
+        // Start not Awake, panels subscribe in OnEnable and by Start all of them have run so nobody misses the first StateChanged
     }
 
-    /// <summary>Change state and tell everyone. Call this, never set State directly.</summary>
+    /// <summary>change state and tell everyone, always use this instead of setting State</summary>
     public void GoTo(GameState next)
     {
         State = next;

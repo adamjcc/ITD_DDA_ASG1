@@ -1,24 +1,10 @@
 using UnityEngine;
 
 /// <summary>
-/// TASK 6 PART B: the "needed" arrow. A bobbing arrow floats above an ingredient while the
-/// recipe needs it, and a toast says "Butter spotted!" when it first shows. ("Aware when others appear", +5.)
-///
-/// WHERE: on each ingredient prefab ROOT (next to IngredientView). Already built and wired:
-///     butter (IngredientView, NeededArrow)
-///     └── Arrow (off; FaceCamera, so it always faces you) -> "arrow"
-///         └── Bob (Animator playing ArrowBob)
-///             └── arrow mesh (tip points down)
-///
-/// WHY NO TRACKING CODE: IngredientView switches the whole ingredient off when its marker
-/// is lost. That runs OnDisable, and finding it again runs OnEnable. So OnEnable IS "it appeared".
-///
-/// FUNCTIONS
-///   Awake             : cache the IngredientView (it knows this ingredient's id and name).
-///   OnEnable          : subscribe to 2 recipe events, then Refresh (the ingredient just appeared).
-///   OnDisable         : unsubscribe, and hide the arrow.
-///   OnStepStarted / OnIngredientAdded : what's needed changed, so Refresh.
-///   Refresh           : show or hide the arrow; toast when it switches ON.
+/// bobbing arrow above an ingredient while the recipe needs it, plus a "Butter spotted!" toast when it first shows
+/// on each ingredient prefab root next to IngredientView
+/// no tracking code needed: IngredientView turns the ingredient off when its marker is lost,
+/// so OnEnable basically means "it appeared"
 /// </summary>
 public class NeededArrow : MonoBehaviour
 {
@@ -41,7 +27,7 @@ public class NeededArrow : MonoBehaviour
 
     private void OnDisable()
     {
-        // Hide the arrow too, so it starts hidden next time and the toast can fire again.
+        // hide the arrow too so it starts hidden next time and the toast can fire again
         RecipeController.StepStarted -= OnStepStarted;
         RecipeController.IngredientAdded -= OnIngredientAdded;
         if (arrow != null)

@@ -28,10 +28,27 @@
     {
       "id": "open_tart",
       "name": "Open-faced pineapple tarts",
-      "subtitle": "",
-      "lockedHint": "Coming soon in a future update",
-      "available": false,
-      "sections": []
+      "subtitle": "Unlocked! Tap to read its story",
+      "lockedHint": "Finish a tart bake to unlock it",
+      "available": true,
+      "sections": [
+        {
+          "heading": "About this recipe",
+          "body": "The open-faced pineapple tart is the classic Singapore shape: a round of short, buttery pastry with a crimped edge, and a dome of pineapple jam sitting on top where you can see it. The pineapple balls wrap the same jam inside the pastry instead.\nThis is the traditional home method, not KELE's own recipe."
+        },
+        {
+          "heading": "What each ingredient does",
+          "body": "•  <b>Pineapple</b> is grated and cooked down into jam. On an open tart the jam is on show, so it has to be thick enough to keep its shape.\n•  <b>Sugar</b> thickens the jam and gives it its shine and golden colour.\n•  <b>Spices</b>: cinnamon and cloves give the jam its warm, festive smell.\n•  <b>Flour</b> is used twice: in the pastry, and dusted on the table so the pastry rolls and cuts cleanly.\n•  <b>Butter</b>: cold butter rubbed into flour gives the crumbly, melt-in-the-mouth base.\n•  <b>Eggs (2)</b>: one yolk binds the pastry. The other is brushed on the rims so they bake to a shiny gold."
+        },
+        {
+          "heading": "How it's baked, and why",
+          "body": "<b>1. Cook the jam.</b> All the jam goes in one pot and is stirred for a long time, so it thickens without burning.\n<b>2. Rub in the butter.</b> Coating the flour in fat keeps the pastry tender.\n<b>3. Make the pastry.</b> The egg brings it together. Rest it so it is easy to roll.\n<b>4. Cut the tart cases.</b> A dusting of flour stops the pastry sticking. A fluted cutter makes the frilly edge and the dip for the jam.\n<b>5. Fill and glaze.</b> Jam in the middle, egg on the rims only.\n<b>6. Bake.</b> Open tarts brown faster at the edges than balls do, so take the tray out in the golden zone."
+        },
+        {
+          "heading": "KELE and the pineapple tart",
+          "body": "<b>Where it began.</b> KELE started in 1983 as a neighbourhood bakery in Jurong West, baking pineapple tarts from a family recipe. Today its flagship is in Chinatown.\n<b>Ong lai.</b> In Hokkien, pineapple is <i>ong lai</i>, which sounds like \"prosperity comes\". That's why pineapple tarts are gifted at Chinese New Year.\n<b>Any day, not just CNY.</b> KELE's owners want the pineapple tart to be a Singapore icon all year round, and the souvenir people take home."
+        }
+      ]
     }
   ]
 }

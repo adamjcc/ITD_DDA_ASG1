@@ -1,31 +1,32 @@
 using UnityEngine;
 
+/// <summary>
+/// the placed worktable (bowl, tray, oven). shows whats in the bowl after each step and does the sparkle when a step finishes
+/// </summary>
 public class Worktable : MonoBehaviour
 {
     public static Worktable Current { get; private set; }
 
     [SerializeField] private Transform bowlPoint;
 
-    // ---------- Task 6 (Part A, row c): what the bowl looks like after each step ----------
-    // One object per recipe step, all children of Bowl/Contents and all switched OFF in the prefab.
-    // Index 0 = after "Prepare the pineapple" ... index 5 = after "Bake" (put that one on the tray).
-    // Put PopIn on each one: it pops automatically when ShowStepResult switches it on.
+    // one object per step under Bowl/Contents, all off in the prefab. index 0 = after step 1 etc
+    // each has PopIn so it pops in when ShowStepResult turns it on
     [SerializeField] private GameObject[] stepContents;
 
-    // ---------- Task 11 (juice row 7): sparkle burst at the bowl when a step completes ----------
-    // Already made and wired: Bowl/Sparkles (Particle System, Play On Awake off).
+    // sparkle burst at the bowl when a step is done (Bowl/Sparkles, play on awake off)
     [SerializeField] private ParticleSystem sparkles;
 
     public Transform BowlPoint => bowlPoint;
 
     private void Awake()
     {
-        Current = this;
+        // only the first table becomes Current. moving the table spawns a 2nd copy for a moment (WorktablePlacer moves the first and destroys the copy)
+        if (Current == null) Current = this;
     }
 
     private void OnDestroy()
     {
-        // if Current is still this one, set it back to null (statics outlive the scene!)
+        // set Current back to null if its still this one (statics outlive the scene)
         if (Current == this)
         {
             Current = null;
@@ -35,7 +36,7 @@ public class Worktable : MonoBehaviour
     private void OnEnable()
     {
         RecipeController.StepCompleted += ShowStepResult;
-        // StepCompleted is Action<int>, and ShowStepResult takes an int, so it fits directly.
+        // StepCompleted is Action<int> and ShowStepResult takes an int so it fits straight in
     }
 
     private void OnDisable()
@@ -43,12 +44,10 @@ public class Worktable : MonoBehaviour
         RecipeController.StepCompleted -= ShowStepResult;
     }
 
-    /// <summary>
-    /// Shows the bowl contents for the step that just finished and hides all the others.
-    /// </summary>
+    /// <summary>shows the bowl contents for the step that just finished and hides the rest</summary>
     public void ShowStepResult(int stepIndex)
     {
-        // Sparkle first, so every step sparkles even if it has no bowl contents.
+        // sparkle first so every step sparkles even if it has no bowl contents
         if (sparkles != null)
         {
             sparkles.Play();

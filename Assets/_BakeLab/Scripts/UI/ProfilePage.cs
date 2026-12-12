@@ -6,11 +6,8 @@ using UnityEngine;
 using UnityEngine.UI;
 
 /// <summary>
-/// Fills BakeLab_UI's ProfilePage from Firebase every time the page opens.
-/// WHERE: Add Component on ProfilePage. No wiring: it finds PlayerName, PlayerEmail,
-///   StatsCard/{Bakes,BestStars,BestTime}/Value and RecentCard/Bake0..2 by name.
-/// Guests (not signed in) see a "sign in to save" state instead.
-/// Uses DataManager.LoadPlayer (yours to write) and LoadRecentBakes (done).
+/// fills the profile page from firebase every time it opens (stats + 3 recent bakes)
+/// finds its children by name so theres nothing to wire. guests get a "sign in to save" state
 /// </summary>
 public class ProfilePage : MonoBehaviour
 {
@@ -70,7 +67,7 @@ public class ProfilePage : MonoBehaviour
         SetText(transform, "StatsCard/BestTime/Value", bestTime);
     }
 
-    // Fill the 3 recent rows. With no bakes, row 0 becomes a friendly empty state.
+    // fill the 3 recent rows, with no bakes row 0 becomes a friendly empty state
     private void ShowRecent(List<BakeResult> bakes)
     {
         for (int i = 0; i < RecentRows; i++)
@@ -81,7 +78,7 @@ public class ProfilePage : MonoBehaviour
             if (i < bakes.Count)
             {
                 row.gameObject.SetActive(true);
-                SetText(row, "Text/Name", "Golden pineapple balls");
+                SetText(row, "Text/Name", RecipeChoice.NameOf(bakes[i].recipeId));   // older bakes have no id so they count as balls
                 SetText(row, "Text/When", WhenText(bakes[i].completedAt) + ", " + FormatTime(bakes[i].timeSec));
                 SetStars(row, bakes[i].stars);
             }
@@ -108,7 +105,7 @@ public class ProfilePage : MonoBehaviour
         }
     }
 
-    // "Today", "Yesterday" or "6 Dec", in the phone's time zone.
+    // "Today", "Yesterday" or "6 Dec" in the phones time zone
     private static string WhenText(long epochMs)
     {
         DateTime when = DateTimeOffset.FromUnixTimeMilliseconds(epochMs).LocalDateTime;

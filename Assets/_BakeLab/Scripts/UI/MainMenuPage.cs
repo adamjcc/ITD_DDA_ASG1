@@ -2,10 +2,7 @@ using TMPro;
 using UnityEngine;
 
 /// <summary>
-/// Main menu greeting: "Good to see you, amy" when signed in, "Good to see you, guest baker" otherwise.
-///
-/// WHERE: on BakeLab_UI › MainMenuPage. It finds its own PlayerName text, so nothing to drag in.
-/// OnEnable runs every time the page is shown, so the name is right after signing in or out.
+/// menu greeting, "Good to see you, amy" when signed in or guest baker otherwise. runs every time the page shows
 /// </summary>
 public class MainMenuPage : MonoBehaviour
 {
@@ -29,7 +26,7 @@ public class MainMenuPage : MonoBehaviour
             return;
         }
 
-        playerName.text = "Baker";   // shown for the split second before the cloud answers
+        playerName.text = "Baker";   // shown for a split second before firebase answers
         DataManager.LoadPlayer(profile =>
         {
             if (this == null || playerName == null) return;   // page closed while we waited

@@ -1,14 +1,10 @@
 using UnityEngine;
-using UnityEngine.XR.ARFoundation;
+using UnityEngine.SceneManagement;
 
 /// <summary>
-/// The small round HUD buttons, wired on the GameHUD prefab:
-///   TopBar/PauseButton -> Pause, PauseCard/Card/ResumeButton -> Resume,
-///   HintButton -> Hint, ResetViewButton -> ResetView, TopBar/MuteButton -> ToggleMute.
-///   (PauseCard/Card/MenuButton uses SceneLoader.Load("BakeLab_UI").)
-///
-/// Time.timeScale = 0 freezes everything that uses Time.deltaTime (the timer, WaitForSeconds,
-/// animations). UI buttons still work. It's always set back to 1 on resume and when leaving.
+/// the small round HUD buttons (pause, resume, hint, move table, mute, restart)
+/// pause uses Time.timeScale = 0 which freezes anything using deltaTime (timer, WaitForSeconds, anims) but buttons still work
+/// its always set back to 1 on resume and when leaving the scene
 /// </summary>
 public class HudButtons : MonoBehaviour
 {
@@ -26,7 +22,7 @@ public class HudButtons : MonoBehaviour
         if (pauseCard != null) pauseCard.SetActive(false);
     }
 
-    // Repeat the current step's instruction as a toast.
+    // say the current steps instruction again as a toast
     public void Hint()
     {
         RecipeController rc = RecipeController.Instance;
@@ -38,15 +34,26 @@ public class HudButtons : MonoBehaviour
         Toast.Show(rc.CurrentStep.instruction);
     }
 
-    // Restart plane tracking (the "my table is in the wrong place" fix). The worktable stays put.
-    public void ResetView()
+    // next tap on a surface moves the table there and the bake carries on
+    // (used to be ARSession.Reset() but that threw away all tracking so the cards had to be found again)
+    public void MoveTable()
     {
-        ARSession session = FindAnyObjectByType<ARSession>();
-        if (session != null) session.Reset();
-        Toast.Show("Scanning again...");
+        WorktablePlacer placer = FindAnyObjectByType<WorktablePlacer>();
+        if (placer == null || !placer.StartMove())
+        {
+            Toast.Show("Place your worktable first.");
+            return;
+        }
+        Toast.Show("Tap a table to move your worktable there.");
     }
 
-    // ---- Mute (MuteButton, top bar): one tap = sound off, again = on. The icon shows the state.
+    // reload the scene so the timer, recipe and table all start fresh (KitchenSession closes the old kitchen on unload)
+    public void Restart()
+    {
+        SceneLoader.Go(SceneManager.GetActiveScene().name);
+    }
+
+    // ---------- mute, one tap off, again on. icon shows the state
     [SerializeField] private UnityEngine.UI.Image muteIcon;
     [SerializeField] private Sprite soundOnSprite;
     [SerializeField] private Sprite soundOffSprite;
@@ -60,7 +67,7 @@ public class HudButtons : MonoBehaviour
     {
         AudioManager.ToggleMute();
         ShowMuteIcon();
-        if (!AudioManager.Muted) AudioManager.Play("plop");   // a little "sound is back" blip
+        if (!AudioManager.Muted) AudioManager.Play("plop");   // little blip so you know sound is back
     }
 
     private void ShowMuteIcon()
@@ -68,7 +75,7 @@ public class HudButtons : MonoBehaviour
         if (muteIcon != null) muteIcon.sprite = AudioManager.Muted ? soundOffSprite : soundOnSprite;
     }
 
-    // Safety: a paused game must never leak into the menu scene.
+    // a paused game should never carry into the menu scene
     private void OnDestroy()
     {
         Time.timeScale = 1f;

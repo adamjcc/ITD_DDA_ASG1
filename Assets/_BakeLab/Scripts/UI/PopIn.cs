@@ -2,23 +2,9 @@ using System.Collections;
 using UnityEngine;
 
 /// <summary>
-/// TASK 6 PART B (juice): a reusable "pop" animation. Whenever this object switches ON,
-/// it grows from 0 to slightly too big, then settles at its normal size.
-///
-/// WHERE: on each ingredient prefab ROOT (pops when its marker is found), on each object
-/// under Bowl/Contents (pops when the step result appears), and later on toasts and stars (Task 11).
-/// No code calls it: just add the component. OnEnable does the rest.
-///
-/// KEY TOOLS
-///   - Coroutine: IEnumerator + "yield return null" = "carry on next frame". It animates
-///     over time WITHOUT freezing the game. Start it with StartCoroutine(Pop()).
-///   - AnimationCurve: reshapes 0..1 time into a value. The default curve below goes
-///     0 -> 1.15 (overshoot) -> 1, which reads as "bouncy". Edit it in the Inspector.
-///
-/// FUNCTIONS
-///   Awake    : remember the size the object was given in the prefab (its "full" scale).
-///   OnEnable : runs every time the object is switched on, so start the pop here.
-///   Pop      : the coroutine that changes the scale every frame.
+/// little pop animation, whenever the object turns on it grows from 0 to a bit too big then settles
+/// no code calls it, just add the component (used on ingredients, bowl contents, tray pieces, stars)
+/// the curve does 0 -> 1.15 -> 1 which is what makes it look bouncy
 /// </summary>
 public class PopIn : MonoBehaviour
 {
@@ -34,8 +20,7 @@ public class PopIn : MonoBehaviour
 
     private void Awake()
     {
-        // Awake runs once, BEFORE the first OnEnable, so it always saves the real prefab size
-        // (not a half-popped one).
+        // Awake runs once before the first OnEnable so this always saves the real prefab size, not a half popped one
         fullScale = transform.localScale;
     }
 
@@ -50,9 +35,9 @@ public class PopIn : MonoBehaviour
         while (t < duration)
         {
             t += Time.deltaTime;
-            transform.localScale = fullScale * curve.Evaluate(t / duration); // t / duration goes 0..1
-            yield return null; // wait one frame
+            transform.localScale = fullScale * curve.Evaluate(t / duration);   // goes 0..1
+            yield return null;   // wait a frame
         }
-        transform.localScale = fullScale;   // finish EXACTLY at full size (the loop may stop at 0.98)
+        transform.localScale = fullScale;   // end exactly at full size, the loop might stop at 0.98
     }
 }

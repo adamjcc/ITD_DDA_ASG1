@@ -1,8 +1,7 @@
 using UnityEngine;
 
 /// <summary>
-/// Folds a panel away to just its header. Hook a button's OnClick to Toggle().
-/// The panel's ContentSizeFitter shrinks it automatically when the body hides.
+/// folds a panel down to just its header, the ContentSizeFitter shrinks it when the body hides
 /// </summary>
 public class CollapsiblePanel : MonoBehaviour
 {
@@ -31,7 +30,7 @@ public class CollapsiblePanel : MonoBehaviour
         collapsed = value;
         foreach (GameObject g in body) g.SetActive(!collapsed);
 
-        // Up arrow = "tap to fold", down arrow = "tap to open".
+        // up arrow = tap to fold, down arrow = tap to open
         if (chevron != null)
         {
             chevron.localEulerAngles = new Vector3(0, 0, collapsed ? -90 : 90);

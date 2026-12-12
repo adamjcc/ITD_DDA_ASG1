@@ -1,11 +1,14 @@
 using System;
-using System.Collections;   // Task 6: needed for IEnumerator (coroutines)
+using System.Collections;   // for IEnumerator (coroutines)
 using Unity.XR.CoreUtils;
 using UnityEngine;
 using UnityEngine.XR.Interaction.Toolkit;
 using UnityEngine.XR.Interaction.Toolkit.Interactables;
 
-[RequireComponent(typeof(XRGrabInteractable))] // adds component to GameObject if doesn't exist
+[RequireComponent(typeof(XRGrabInteractable))]   // adds the component if its missing
+/// <summary>
+/// the grabbable piece that sits on an ingredient card, drag it into the bowl to add it
+/// </summary>
 public class IngredientPiece : MonoBehaviour
 {
     public static event Action<IngredientPiece> Released;
@@ -21,7 +24,6 @@ public class IngredientPiece : MonoBehaviour
 
     private void Awake()
     {
-        // cache the XRGrabInteractable on this object into 'grab'
         grab = gameObject.GetComponent<XRGrabInteractable>();
     }
 
@@ -38,7 +40,7 @@ public class IngredientPiece : MonoBehaviour
 
     public void Setup(string ingredientId, Transform home)
     {
-        // store both, then call ReturnHome() so the piece starts on its card
+        // starts on its card
         IngredientId = ingredientId;
         homeSave = home;
 
@@ -47,7 +49,7 @@ public class IngredientPiece : MonoBehaviour
 
     public void ReturnHome()
     {
-        // parent to home keeping LOCAL position (which bool?), zero the local position and rotation, IsHome = true
+        // parent back to the card and reset position/rotation
         gameObject.transform.SetParent(homeSave, false);
         gameObject.transform.localPosition = Vector3.zero;
         gameObject.transform.localRotation = Quaternion.identity;
@@ -57,38 +59,38 @@ public class IngredientPiece : MonoBehaviour
 
     private void OnGrabbed(SelectEnterEventArgs args)
     {
-        // leave the card but stay where you are visually (which bool?), IsHome = false
+        // leave the card but stay where it is visually
         gameObject.transform.SetParent(null, true);
         IsHome = false;
     }
 
     private void OnReleased(SelectExitEventArgs args)
     {
-        // raise Released for anyone listening (invokes this IngredientPiece)
+        // tell BowlDropZone it was let go
         Released?.Invoke(this);
     }
 
-    // called by BowlDropZone when the recipe accepts this piece (before ReturnHome: coroutines need an active object)
+    // BowlDropZone calls this when the recipe accepts the piece (before ReturnHome, coroutines need an active object)
     public void PlayIntoBowl(Transform bowlPoint)
     {
         StartCoroutine(IntoBowlRoutine(bowlPoint));
     }
 
-    // glide into the bowl while shrinking to nothing, then go back to the card to be reused
-    // (startScale, not Vector3.one: while dragged the piece has no parent, so its scale is about 0.14)
+    // glide into the bowl while shrinking, then go back to the card to be reused
+    // uses startScale not Vector3.one cos while dragged it has no parent so its scale is about 0.14
     private IEnumerator IntoBowlRoutine(Transform bowlPoint)
     {
-        grab.enabled = false;            // nobody can grab it mid-animation
+        grab.enabled = false;   // nobody can grab it mid animation
         Vector3 start = transform.position;
         Vector3 startScale = transform.localScale;
         float t = 0f;
         while (t < intoBowlSeconds)
         {
             t += Time.deltaTime;
-            float k = t / intoBowlSeconds;                                // 0 -> 1
+            float k = t / intoBowlSeconds;   // 0 -> 1
             transform.position = Vector3.Lerp(start, bowlPoint.position, k);
             transform.localScale = Vector3.Lerp(startScale, Vector3.zero, k);
-            yield return null;                                            // next frame
+            yield return null;   // next frame
         }
         grab.enabled = true;
         ReturnHome();

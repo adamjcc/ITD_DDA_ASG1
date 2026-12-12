@@ -1,6 +1,6 @@
 using UnityEngine;
 
-// Helps add option to right-click menu, to make assets
+// adds it to the right click create menu so we can make the assets
 [CreateAssetMenu(fileName = "NewIngredient", menuName = "BakeLab/Ingredient")]
 
 public class IngredientDefinition : ScriptableObject

@@ -4,10 +4,7 @@ using UnityEngine;
 using UnityEngine.UI;
 
 /// <summary>
-/// Fills BakeLab_UI's LeaderboardPage from Firebase every time the page opens.
-/// WHERE: Add Component on LeaderboardPage. No wiring: it finds its children by name
-///   (Podium/Place1..3 and ListCard/Row4..7, each with Name, Stars/Star0..2, and Time on rows).
-/// Uses DataManager.LoadLeaderboard (yours to write). Until then it shows the "no scores" state.
+/// fills the leaderboard page (podium + rows) from firebase every time it opens, finds its children by name
 /// </summary>
 public class LeaderboardPage : MonoBehaviour
 {
@@ -54,7 +51,9 @@ public class LeaderboardPage : MonoBehaviour
             SetStars(slot, e.bestStars);
         }
 
-        SetNote(entries.Count > 0 ? "Top bakers, from the cloud" : "No scores yet (or you're offline).");
+        // each recipe has its own board, this one follows the recipe picked on the menu
+        string recipe = RecipeChoice.ShortNameOf(RecipeChoice.Current);
+        SetNote(entries.Count > 0 ? $"Top bakers of {recipe}, live from the cloud" : $"No {recipe} scores yet (or you're offline).");
     }
 
     private void SetStars(Transform slot, int stars)

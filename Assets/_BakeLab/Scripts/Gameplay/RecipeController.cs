@@ -2,6 +2,10 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
+/// <summary>
+/// runs the recipe: which step were on, what ingredients it still needs, the timer and wrong drops
+/// other scripts dont poll it, they listen to the static events (StepStarted, IngredientAdded etc)
+/// </summary>
 public class RecipeController : MonoBehaviour
 {
     public static event Action<int, RecipeStep> StepStarted;
@@ -31,21 +35,18 @@ public class RecipeController : MonoBehaviour
         }
     }
 
-    [SerializeField] private string recipeId = "golden_ball";
-    /// <summary>The recipe's id ("golden_ball"). The cloud copy has no id field, so use this one.</summary>
-    public string RecipeId => recipeId;
-    [SerializeField] private bool autoCompleteActions = true;   // placeholder until Task 9
-    [SerializeField] private string debugIngredient = "pineapple_slice";
+    /// <summary>recipe id (golden_ball or open_tart) picked on the menu, the cloud copy has no id so use this</summary>
+    public string RecipeId => RecipeChoice.Current;
 
     private readonly HashSet<string> addedThisStep = new();
     private bool waitingForAction;
 
-    // Keep one recipe controller in the scene.
+    // only one recipe controller in the scene
     private void Awake()
     {
         if (Instance != null)
         {
-            // The Managers GameObject can also own other systems.
+            // _Managers has other scripts on it too so only remove this component
             enabled = false;
             Destroy(this);
             return;
@@ -53,27 +54,24 @@ public class RecipeController : MonoBehaviour
         Instance = this;
     }
 
-    // Clear the shared reference when this controller is destroyed.
+    // clear the shared ref when destroyed
     private void OnDestroy()
     {
         if (Instance == this) Instance = null;
     }
 
-    // Listen for the worktable being placed.
     private void OnEnable()
     {
         WorktablePlacer.WorktablePlaced += OnWorktablePlaced;
     }
 
-    // Stop listening when the controller is disabled.
     private void OnDisable()
     {
         WorktablePlacer.WorktablePlaced -= OnWorktablePlaced;
     }
 
-    // Task 10: load the recipe from Firebase when the worktable is placed. If that fails or takes
-    // more than 5 s (no internet), use the copy in Resources. LoadRecipeJson always answers once,
-    // within 5 s, so no spinner is needed.
+    // loads the recipe from firebase when the table is placed, if it fails or takes over 5s (no internet)
+    // it uses the copy in Resources instead. LoadRecipeJson always answers once within 5s so no spinner needed
     private void OnWorktablePlaced(Worktable table)
     {
         DataManager.LoadRecipeJson(json =>
@@ -92,25 +90,25 @@ public class RecipeController : MonoBehaviour
         });
     }
 
-    // The recipe shipped inside the app (Resources/Data/golden_ball.json): the offline fallback.
+    // the recipe that ships in the app (Resources/Data/{id}.json), offline fallback
     private Recipe LoadLocalRecipe()
     {
-        TextAsset asset = Resources.Load<TextAsset>("Data/" + recipeId);
+        TextAsset asset = Resources.Load<TextAsset>("Data/" + RecipeId);
         if (asset == null)
         {
-            Debug.LogError($"Recipe asset not found at Resources/Data/{recipeId}.", this);
+            Debug.LogError($"Recipe asset not found at Resources/Data/{RecipeId}.", this);
             return null;
         }
         return JsonUtility.FromJson<Recipe>(asset.text);
     }
 
-    // Add time once per frame while the recipe is running.
+    // add time every frame while the recipe runs
     private void Update()
     {
         if (IsRunning) ElapsedSeconds += Time.deltaTime;
     }
 
-    // Reset the stats and start the first step.
+    // reset the stats and start step 1
     public void StartRecipe(Recipe recipe)
     {
         if (recipe == null || recipe.steps == null || recipe.steps.Length == 0)
@@ -136,7 +134,7 @@ public class RecipeController : MonoBehaviour
         BeginStep(0);
     }
 
-    // Check if we still need this ingredient for the current step.
+    // does the current step still need this ingredient
     public bool IsNeeded(string ingredientId)
     {
         if (!IsRunning || waitingForAction || string.IsNullOrEmpty(ingredientId))
@@ -156,7 +154,7 @@ public class RecipeController : MonoBehaviour
         return false;
     }
 
-    // Add the ingredient if needed, or count it as a wrong drop.
+    // add it if needed, otherwise its a wrong drop
     public bool TryAdd(string ingredientId)
     {
         if (!IsNeeded(ingredientId))
@@ -168,7 +166,7 @@ public class RecipeController : MonoBehaviour
         addedThisStep.Add(ingredientId);
         IngredientAdded?.Invoke(ingredientId);
 
-        // If anything is still missing, the ingredient was accepted but the step isn't done.
+        // still something missing, so accepted but the step isnt done
         foreach (string requiredId in CurrentStep.ingredients)
         {
             if (!addedThisStep.Contains(requiredId)) return true;
@@ -178,7 +176,7 @@ public class RecipeController : MonoBehaviour
         return true;
     }
 
-    // Finish the action and save the quality if it was a bake.
+    // finish the action, and save the quality if it was the bake
     public void CompleteAction(float quality = 1f)
     {
         if (!IsRunning || !waitingForAction) return;
@@ -192,7 +190,7 @@ public class RecipeController : MonoBehaviour
         FinishStep();
     }
 
-    // Clear the old checklist and tell listeners which step just started.
+    // clear the old checklist and tell listeners which step started
     private void BeginStep(int index)
     {
         StepIndex = index;
@@ -201,14 +199,14 @@ public class RecipeController : MonoBehaviour
         RecipeStep step = CurrentStep;
         StepStarted?.Invoke(index, step);
 
-        // An action-only step may have an empty or missing ingredients array.
+        // an action only step might have an empty or missing ingredients array
         if (step.ingredients == null || step.ingredients.Length == 0)
         {
             IngredientsDone();
         }
     }
 
-    // Finish an add-only step, or ask for the next action.
+    // finish an add only step, or ask for the action (stir/bake)
     private void IngredientsDone()
     {
         string action = CurrentStep.action;
@@ -218,17 +216,11 @@ public class RecipeController : MonoBehaviour
             return;
         }
 
-        int actionStepIndex = StepIndex;
         waitingForAction = true;
         ActionRequested?.Invoke(action);
-        // A listener might already have finished the action and moved to the next step.
-        if (autoCompleteActions && StepIndex == actionStepIndex)
-        {
-            CompleteAction();
-        }
     }
 
-    // Go to the next step, or announce that the recipe is finished.
+    // go to the next step, or say the recipe is finished
     private void FinishStep()
     {
         StepCompleted?.Invoke(StepIndex);
@@ -241,20 +233,5 @@ public class RecipeController : MonoBehaviour
         }
 
         BeginStep(nextStepIndex);
-    }
-
-    // Start the recipe in the editor without AR (the table argument isn't used).
-    [ContextMenu("Debug: Start recipe")]
-    private void DebugStart()
-    {
-        OnWorktablePlaced(null);
-    }
-
-    // Test an ingredient from the Inspector before drag-and-drop is wired up.
-    [ContextMenu("Debug: TryAdd debugIngredient")]
-    private void DebugAdd()
-    {
-        bool accepted = TryAdd(debugIngredient);
-        Debug.Log($"TryAdd({debugIngredient}): {accepted}", this);
     }
 }

@@ -2,10 +2,7 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-/// <summary>
-/// The little status chip on a pantry card: "Needed", "Next" or "In bowl".
-/// The HUD decides the state; this only paints it.
-/// </summary>
+/// <summary>status chip on a pantry card (Needed, Next or In bowl). HUD decides the state, this just paints it</summary>
 public class PantryCardStatus : MonoBehaviour
 {
     public const int Needed = 0, Next = 1, InBowl = 2;
@@ -25,7 +22,7 @@ public class PantryCardStatus : MonoBehaviour
         if (chip != null)
         {
             chip.color = state == InBowl ? inBowlColor : state == Next ? nextColor : neededColor;
-            // "Next" is a shorter word, so its chip is narrower (matches the mockup).
+            // Next is a shorter word so the chip is narrower
             RectTransform r = chip.rectTransform;
             r.sizeDelta = new Vector2(state == Next ? 120f : 160f, r.sizeDelta.y);
         }

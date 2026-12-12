@@ -3,21 +3,9 @@ using System.Collections.Generic;
 using UnityEngine;
 
 /// <summary>
-/// TASK 11: every sound in the game goes through here: AudioManager.Play("plop").
-/// Nobody else needs an AudioSource or a reference: the static Play finds the one instance.
-///
-/// WHERE: Prefabs/AudioManager.prefab (this script + one "Sfx" AudioSource), in BakeLab_Main.
-/// Keys used by the game:
-///   "scan"    marker found        (IngredientTracker.IngredientAppeared, here)
-///   "plop"    ingredient accepted (RecipeController.IngredientAdded, here)
-///   "nope"    wrong drop          (BowlDropZone / IngredientView call Play directly)
-///   "chime"   step done           (RecipeController.StepCompleted, here)
-///   "ding"    bake done           (RecipeController.BakeFinished, here)
-///   "fanfare" results             (ResultsPanel calls Play directly)
-/// Sound effects only (no background music). The clips in Audio/Sfx were generated for this game.
-///
-/// MUTE: the speaker button on the game HUD calls ToggleMute. The choice is saved in PlayerPrefs
-/// ("muted", 1 = muted) so it's remembered next time. PlayerPrefs has no bool, so we store 1 or 0.
+/// every sound goes thru here, eg AudioManager.Play("plop"), so nothing else needs an AudioSource
+/// keys: scan (marker found), plop (ingredient in), nope (wrong drop), chime (step done), ding (bake done), fanfare (results)
+/// mute is saved in PlayerPrefs "muted" as 1/0 since PlayerPrefs has no bool
 /// </summary>
 public class AudioManager : MonoBehaviour
 {
@@ -44,7 +32,7 @@ public class AudioManager : MonoBehaviour
         }
         instance = this;
 
-        // key -> sound, so Play is one dictionary lookup (same pattern as the ingredients in Task 2).
+        // key -> sound so Play is just one lookup
         if (sounds != null)
         {
             foreach (Sound s in sounds)
@@ -56,10 +44,10 @@ public class AudioManager : MonoBehaviour
         ApplyMute();
     }
 
-    /// <summary>True when the player turned sound off (remembered between launches).</summary>
-    public static bool Muted => PlayerPrefs.GetInt("muted", 0) == 1;   // 0 = default: sound ON
+    /// <summary>true if the player turned sound off (remembered between launches)</summary>
+    public static bool Muted => PlayerPrefs.GetInt("muted", 0) == 1;   // 0 = default, sound on
 
-    /// <summary>Speaker button: flip the sound effects on/off.</summary>
+    /// <summary>speaker button, turns the sfx on/off</summary>
     public static void ToggleMute()
     {
         PlayerPrefs.SetInt("muted", Muted ? 0 : 1);
@@ -98,14 +86,14 @@ public class AudioManager : MonoBehaviour
     private void OnStepDone(int index) => Play("chime");
     private void OnBakeDone() => Play("ding");
 
-    /// <summary>Play a sound by key from anywhere. Does nothing if there's no AudioManager.</summary>
+    /// <summary>play a sound by key from anywhere, does nothing if theres no AudioManager</summary>
     public static void Play(string key)
     {
         if (instance == null) return;
         instance.PlayInternal(key);
     }
 
-    // PlayOneShot lets sounds overlap (a plop and a chime at the same moment).
+    // PlayOneShot so sounds can overlap (plop + chime at the same time)
     private void PlayInternal(string key)
     {
         if (sfx == null) return;

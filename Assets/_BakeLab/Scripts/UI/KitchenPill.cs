@@ -2,10 +2,8 @@ using TMPro;
 using UnityEngine;
 
 /// <summary>
-/// The little pill on the game HUD: "Kitchen K7QM · 2 helpers". Hidden until a kitchen exists.
-///
-/// WHERE: GameHUD › SafeArea › KitchenPill (this script, always on) › Box (the visible pill, OFF)
-///   › Label. It only listens to KitchenSession.Changed, so it never talks to Firebase itself.
+/// little pill on the game HUD "Kitchen K7QM · 2 helpers", hidden until theres a kitchen
+/// only listens to KitchenSession.Changed, never talks to firebase itself
 /// </summary>
 public class KitchenPill : MonoBehaviour
 {
@@ -31,7 +29,7 @@ public class KitchenPill : MonoBehaviour
         if (!show || label == null) return;
 
         int n = kitchen.HelperCount;
-        // The code is what friends type, so it stands out in bold orange (PrimaryDeep).
+        // the code is what friends type so its bold orange
         label.text = "Kitchen <b><color=#B65A17>" + kitchen.Code + "</color></b> · " + n + (n == 1 ? " helper" : " helpers");
     }
 }

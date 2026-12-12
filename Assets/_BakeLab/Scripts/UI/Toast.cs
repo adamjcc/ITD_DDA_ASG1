@@ -2,17 +2,20 @@ using System.Collections;
 using TMPro;
 using UnityEngine;
 
+/// <summary>
+/// little popup message at the top, any script can call Toast.Show("...") without a reference
+/// </summary>
 public class Toast : MonoBehaviour
 {
     private static Toast instance;
 
-    [SerializeField] private GameObject box;      // the pill child. Switched OFF in the scene.
+    [SerializeField] private GameObject box;   // the pill, off in the scene
     [SerializeField] private TMP_Text label;
     [SerializeField] private float seconds = 2f;
 
     private Coroutine running;
 
-    // Remember this Toast and start with the popup hidden.
+    // remember this toast and start hidden
     private void Awake()
     {
         instance = this;
@@ -22,7 +25,7 @@ public class Toast : MonoBehaviour
         }
     }
 
-    // Clear the reference when this Toast is destroyed.
+    // clear the ref when destroyed
     private void OnDestroy()
     {
         if (instance == this)
@@ -31,7 +34,7 @@ public class Toast : MonoBehaviour
         }
     }
 
-    // Let other scripts show a message without needing an Inspector reference.
+    // static so other scripts can show a message without a reference
     public static void Show(string message)
     {
         if (instance == null || !instance.isActiveAndEnabled || instance.box == null || instance.label == null)
@@ -43,7 +46,7 @@ public class Toast : MonoBehaviour
         instance.ShowInternal(message);
     }
 
-    // Replace the old message and restart the timer.
+    // replace the old message and restart the timer
     private void ShowInternal(string message)
     {
         if (running != null)
@@ -54,7 +57,7 @@ public class Toast : MonoBehaviour
         running = StartCoroutine(ShowRoutine(message));
     }
 
-    // Show the message, wait without freezing the game, then hide the popup.
+    // show it, wait (without freezing the game), then hide
     private IEnumerator ShowRoutine(string message)
     {
         label.text = message;

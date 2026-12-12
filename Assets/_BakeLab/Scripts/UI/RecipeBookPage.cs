@@ -1,16 +1,12 @@
 using System.Collections.Generic;
-using System.Text;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
 /// <summary>
-/// BakeLab_UI's Recipe book page. Lists every recipe as a card: locked ones show a padlock and
-/// how to unlock them; unlocked ones open a reading view about the ingredients, the baking
-/// process and KELE's story.
-///
-/// WHERE: on Canvas/RecipeBookPage. The cards are copies of one hidden template card.
-/// The page's Back button calls Back() here: it closes the reading view first, then the page.
+/// the recipe book page. each recipe is a card, locked ones show a padlock and how to unlock,
+/// unlocked ones open a reading view (ingredients, how its made, KELEs story)
+/// cards are copies of one hidden template card
 /// </summary>
 public class RecipeBookPage : MonoBehaviour
 {
@@ -23,6 +19,7 @@ public class RecipeBookPage : MonoBehaviour
     [SerializeField] private GameObject detailView;
     [SerializeField] private TMP_Text detailBody;
     [SerializeField] private ScrollRect detailScroll;
+    [SerializeField] private GameObject arButton;   // "See it in AR", opens BakeLab_View with this recipe
 
     [Header("App bar")]
     [SerializeField] private TMP_Text pageTitle;
@@ -48,19 +45,19 @@ public class RecipeBookPage : MonoBehaviour
         if (cardTemplate != null) cardTemplate.SetActive(false);
     }
 
-    // Every time the page opens: start on the list, and draw the cards from the latest unlocks.
+    // every time the page opens start on the list and redraw the cards with the latest unlocks
     private void OnEnable()
     {
         CloseDetail();
         BuildList();
 
-        // Bakes saved on another phone count too: if Firebase says you've baked, unlock it here.
-        if (DataManager.IsSignedIn)
+        // bakes saved on another phone count too, a leaderboard row means youve finished that recipe
+        foreach (string recipeId in RecipeChoice.All)
         {
-            DataManager.LoadPlayer(profile =>
+            DataManager.LoadMyBest(recipeId, best =>
             {
                 if (this == null || !isActiveAndEnabled) return;   // page closed while loading
-                if (profile != null && profile.totalBakes > 0 && RecipeBook.MarkCompleted("golden_ball")) BuildList();
+                if (best != null && RecipeBook.MarkCompleted(recipeId)) BuildList();
             });
         }
     }
@@ -88,32 +85,26 @@ public class RecipeBookPage : MonoBehaviour
             if (button != null)
             {
                 button.interactable = open;
-                RecipeBook.BookEntry chosen = entry;   // a fresh copy for the lambda (one per card)
+                RecipeBook.BookEntry chosen = entry;   // fresh copy for the lambda, one per card
                 button.onClick.AddListener(() => OpenDetail(chosen));
             }
         }
     }
 
-    // Swap the list for the reading view and fill it with the recipe's sections.
+    // swap the list for the reading view and fill in the recipes sections
     private void OpenDetail(RecipeBook.BookEntry entry)
     {
-        string heading = ColorUtility.ToHtmlStringRGB(headingColor);
-        StringBuilder text = new();
-        foreach (RecipeBook.BookSection section in entry.sections)
-        {
-            text.Append($"<size=120%><color=#{heading}><b>{section.heading}</b></color></size>\n");
-            text.Append(section.body).Append("\n\n");
-        }
-
-        if (detailBody != null) detailBody.text = text.ToString().TrimEnd();
+        if (detailBody != null) detailBody.text = RecipeBook.Compose(entry.sections, headingColor);
         SetLabel(pageTitle, entry.name);
         SetLabel(pageSubtitle, "From your recipe book");
         listView.SetActive(false);
         detailView.SetActive(true);
+        // remember the recipe so the AR viewer shows the same one
+        RecipeChoice.Current = entry.id;
+        if (arButton != null) arButton.SetActive(true);
         AudioManager.Play("plop");
 
-        // Start at the top. The layout is rebuilt first, or the scroll position is worked out
-        // from the old (shorter) text.
+        // start at the top, rebuild the layout first or the scroll position gets worked out from the old shorter text
         Canvas.ForceUpdateCanvases();
         if (detailScroll != null) detailScroll.verticalNormalizedPosition = 1f;
     }
@@ -122,11 +113,12 @@ public class RecipeBookPage : MonoBehaviour
     {
         if (detailView != null) detailView.SetActive(false);
         if (listView != null) listView.SetActive(true);
+        if (arButton != null) arButton.SetActive(false);
         SetLabel(pageTitle, ListTitle);
         SetLabel(pageSubtitle, ListSubtitle);
     }
 
-    /// <summary>Back button: reading view -> list -> previous page.</summary>
+    /// <summary>Back button: reading view -> list -> previous page</summary>
     public void Back()
     {
         if (detailView != null && detailView.activeSelf)
@@ -137,7 +129,7 @@ public class RecipeBookPage : MonoBehaviour
         if (MenuNavigator.Instance != null) MenuNavigator.Instance.Back();
     }
 
-    // ---------- small helpers (a missing child shouldn't stop the page)
+    // ---------- small helpers (a missing child shouldnt break the page)
     private static void SetText(Transform root, string child, string text)
     {
         TMP_Text label = root.Find(child)?.GetComponent<TMP_Text>();

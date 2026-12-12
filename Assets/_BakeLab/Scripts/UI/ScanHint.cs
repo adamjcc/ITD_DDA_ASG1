@@ -1,13 +1,8 @@
 ﻿using UnityEngine;
 
 /// <summary>
-/// TASK 11 (Review Focus 4): if no ingredient card has been seen for 12 seconds while baking,
-/// show a small tip on how to scan for 6 seconds. Hide it the moment a card appears.
-///
-/// WHERE: on the GameHUD root, wired to SafeArea/ScanHint (switched OFF; its icon pulses).
-///
-/// THE TIMER IDEA: count "seconds since the last card appeared", reset on every IngredientAppeared,
-/// and only count in the Baking state (no tip while placing the table).
+/// if no ingredient card has been seen for 12s while baking, show a small how to scan tip for 6s
+/// hides as soon as a card shows up, only counts in the Baking state
 /// </summary>
 public class ScanHint : MonoBehaviour
 {
@@ -41,10 +36,10 @@ public class ScanHint : MonoBehaviour
         }
 
         sinceLastSeen += Time.deltaTime;
-        // Check activeSelf first: calling SetActive every frame would restart PopIn.
+        // check activeSelf first, calling SetActive every frame would restart PopIn
         if (sinceLastSeen >= delay && !hint.activeSelf) hint.SetActive(true);
 
-        // Shown long enough: hide it and start counting again (it comes back if still stuck).
+        // shown long enough, hide it and start counting again (comes back if still stuck)
         if (sinceLastSeen >= delay + showFor)
         {
             hint.SetActive(false);

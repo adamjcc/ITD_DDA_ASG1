@@ -1,5 +1,8 @@
 using UnityEngine;
 
+/// <summary>
+/// one ingredient shown on its AR card (model, piece, info and buttons)
+/// </summary>
 public class IngredientView : MonoBehaviour
 {
     public IngredientDefinition Definition { get; private set; }
@@ -8,10 +11,10 @@ public class IngredientView : MonoBehaviour
     [SerializeField] private Transform pieceHome;
     private IngredientPiece piece;
 
-    [SerializeField] private GameObject resetButton; // shown only when piece is away from cam
+    [SerializeField] private GameObject resetButton;   // only shown when the piece is away from its card
     [SerializeField] private InfoPanel infoPanel;
 
-    public void Init(IngredientDefinition def) // stores definition & names the GameObject after its id, helps when debugging
+    public void Init(IngredientDefinition def)   // names the object after its id, helps when looking in the hierarchy
     {
         Definition = def;
         gameObject.name = def.id;
@@ -26,7 +29,7 @@ public class IngredientView : MonoBehaviour
         }
     }
 
-    public void SetVisible(bool visible) // stores the flag + turns the GameObject on / off
+    public void SetVisible(bool visible)   // saves the flag and turns the object on/off
     {
         IsVisible = visible;
         gameObject.SetActive(visible);
@@ -38,7 +41,7 @@ public class IngredientView : MonoBehaviour
         piece.ReturnHome();
     }
 
-    // Task 6 fallback (Add button): same result as dropping the piece in the bowl, without dragging
+    // Add button fallback, same as dropping the piece in the bowl but without dragging
     public void AddToBowl()
     {
         if (RecipeController.Instance == null || Worktable.Current == null || piece == null) return;

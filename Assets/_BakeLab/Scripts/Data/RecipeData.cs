@@ -1,5 +1,6 @@
 using System;
 
+/// <summary>shape of a recipe json (Resources/Data or recipes/{id} in firebase)</summary>
 [Serializable]
 public class Recipe
 {
@@ -8,6 +9,7 @@ public class Recipe
     public RecipeStep[] steps;
 }
 
+/// <summary>one step, action is "add", "stir" or "bake"</summary>
 [Serializable]
 public class RecipeStep
 {

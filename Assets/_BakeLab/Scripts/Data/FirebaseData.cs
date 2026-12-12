@@ -1,27 +1,23 @@
 using System;
 using System.Collections.Generic;
 
-// The shapes of what we store in Firebase. Field names = JSON keys, so they must match the
-// database exactly (camelCase). JsonUtility reads and writes PUBLIC fields only.
-//
-// ToDictionary(): UpdateChildrenAsync (one save that changes several paths at once) can't take
-// a C# object, only plain values and Dictionary<string, object>. So each class can turn itself
-// into a dictionary.
+// the shapes of what we save in firebase. field names are the json keys so they have to match the db exactly
+// ToDictionary is there cos UpdateChildrenAsync (multi path save) only takes plain values and dictionarys, not a C# object
 
 /// <summary>players/{uid}</summary>
 [Serializable]
 public class PlayerProfile
 {
     public string username;
-    public long createdAt;      // epoch milliseconds
+    public long createdAt;   // epoch ms
     public int totalBakes;
     public int bestStars;
-    public int bestTimeSec;     // 0 = no bake yet
+    public int bestTimeSec;   // 0 = no bake yet
     public int bestScore;
     public long lastBakeAt;
 }
 
-/// <summary>bakes/{pushId}, and a short copy in players/{uid}/recent/{pushId}</summary>
+/// <summary>bakes/{pushId}, plus a short copy in players/{uid}/recent/{pushId}</summary>
 [Serializable]
 public class BakeResult
 {
@@ -32,9 +28,9 @@ public class BakeResult
     public int timeSec;
     public int wrongDrops;
     public int score;
-    public long completedAt;    // epoch milliseconds
-    public int helpers;         // live kitchen: how many friends helped (0 = solo)
-    public string kitchenCode;  // live kitchen code, "" when solo
+    public long completedAt;   // epoch ms
+    public int helpers;   // how many friends helped (0 = solo)
+    public string kitchenCode;   // "" when solo
 
     public Dictionary<string, object> ToDictionary() => new Dictionary<string, object>
     {
@@ -44,14 +40,14 @@ public class BakeResult
         ["helpers"] = helpers, ["kitchenCode"] = kitchenCode ?? "",
     };
 
-    /// <summary>The short copy kept under the player, for the Profile page's "Recent bakes".</summary>
+    /// <summary>the short copy kept under the player for the profile pages recent bakes</summary>
     public Dictionary<string, object> ToRecentDictionary() => new Dictionary<string, object>
     {
-        ["stars"] = stars, ["timeSec"] = timeSec, ["score"] = score, ["completedAt"] = completedAt,
+        ["recipeId"] = recipeId, ["stars"] = stars, ["timeSec"] = timeSec, ["score"] = score, ["completedAt"] = completedAt,
     };
 }
 
-/// <summary>leaderboard/golden_ball/{uid}. 'uid' isn't stored inside; it's the key, filled in when loading.</summary>
+/// <summary>leaderboard/{recipeId}/{uid}, your best bake of one recipe. uid isnt stored inside, its the key</summary>
 [Serializable]
 public class LeaderboardEntry
 {
@@ -64,5 +60,30 @@ public class LeaderboardEntry
     public Dictionary<string, object> ToDictionary() => new Dictionary<string, object>
     {
         ["username"] = username, ["bestStars"] = bestStars, ["bestTimeSec"] = bestTimeSec, ["score"] = score,
+    };
+}
+
+/// <summary>
+/// vouchers/{uid}/{voucherId}. id says why: first_{recipe} ($5) or stars3_{recipe} ($3), rules only allow each id once
+/// redeemedAt stays 0 until its used at the counter (can only be set once)
+/// </summary>
+[Serializable]
+public class Voucher
+{
+    [NonSerialized] public string id;
+    public string title;   // "$5 KELE voucher"
+    public int value;   // dollars
+    public string code;   // "KELE-7H3Q-9XPM", shown at the counter
+    public string recipeId;
+    public string reason;   // "For your first batch of pineapple balls"
+    public long earnedAt;   // epoch ms
+    public long redeemedAt;   // 0 = not used yet
+
+    public bool IsUsed => redeemedAt > 0;
+
+    public Dictionary<string, object> ToDictionary() => new Dictionary<string, object>
+    {
+        ["title"] = title, ["value"] = value, ["code"] = code, ["recipeId"] = recipeId,
+        ["reason"] = reason, ["earnedAt"] = earnedAt,
     };
 }

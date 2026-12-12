@@ -1,0 +1,55 @@
+{
+  "id": "open_tart",
+  "name": "Open-faced Pineapple Tart",
+  "steps": [
+    {
+      "title": "Cook the jam",
+      "instruction": "Add the pineapple, sugar and spices, then hold to stir until thick.",
+      "ingredients": [
+        "pineapple_slice",
+        "sugar",
+        "spices"
+      ],
+      "action": "stir"
+    },
+    {
+      "title": "Rub in the butter",
+      "instruction": "Add flour and butter, and rub them into fine crumbs.",
+      "ingredients": [
+        "flour",
+        "butter"
+      ],
+      "action": "add"
+    },
+    {
+      "title": "Make the pastry",
+      "instruction": "Add the first egg to press the crumbs into a soft pastry.",
+      "ingredients": [
+        "egg"
+      ],
+      "action": "add"
+    },
+    {
+      "title": "Cut the tart cases",
+      "instruction": "Dust the table with flour, roll out the pastry and cut the cases.",
+      "ingredients": [
+        "flour"
+      ],
+      "action": "add"
+    },
+    {
+      "title": "Fill and glaze",
+      "instruction": "Spoon jam onto each case, then brush the rims with the second egg.",
+      "ingredients": [
+        "egg"
+      ],
+      "action": "add"
+    },
+    {
+      "title": "Bake",
+      "instruction": "Put the tray in the oven and take it out when the rims are golden.",
+      "ingredients": [],
+      "action": "bake"
+    }
+  ]
+}

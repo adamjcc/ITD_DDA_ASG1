@@ -2,16 +2,8 @@ using TMPro;
 using UnityEngine;
 
 /// <summary>
-/// Slides the login card up while the phone keyboard is open, so the field you're typing in
-/// isn't hidden behind the keyboard. Slides back down when the keyboard closes.
-///
-/// WHERE: on BakeLab_UI › LoginPage. 'targets' = Card and CardShadow (moved together).
-///
-/// HOW, every frame:
-///   1. Which input field is focused? None -> the card should sit at its normal place (lift 0).
-///   2. Where is the top of the keyboard, and where is the bottom of that field (in screen pixels)?
-///   3. If the field is below the keyboard top, lift = the difference (+ a small gap).
-///   4. Move a little towards that lift each frame (Lerp) so it slides instead of jumping.
+/// slides the login card up while the phone keyboard is open so the field youre typing in isnt hidden behind it
+/// every frame: find the focused field, if its bottom is below the keyboard top lift the card by the difference, lerp so it slides
 /// </summary>
 public class KeyboardLift : MonoBehaviour
 {
@@ -23,7 +15,7 @@ public class KeyboardLift : MonoBehaviour
     private TMP_InputField[] fields;
     private Vector2[] startPositions;
     private Canvas canvas;
-    private float lift;   // how far the card is pushed up right now, in canvas units
+    private float lift;   // how far the card is pushed up right now (canvas units)
 
     private void Awake()
     {
@@ -47,7 +39,7 @@ public class KeyboardLift : MonoBehaviour
         if (focused != null && keyboardTop > 0f)
         {
             float scale = canvas != null ? canvas.scaleFactor : 1f;
-            // Where the field's bottom WOULD be with no lift (remove the lift we already applied).
+            // where the fields bottom would be with no lift (take off the lift we already did)
             float fieldBottom = BottomPixels((RectTransform)focused.transform) - lift * scale;
             float needPixels = keyboardTop + gapPixels - fieldBottom;
             goal = Mathf.Max(0f, needPixels / scale);   // pixels -> canvas units
@@ -65,18 +57,18 @@ public class KeyboardLift : MonoBehaviour
         return null;
     }
 
-    // Keyboard top in screen pixels, measured from the bottom of the screen. 0 = no keyboard.
+    // keyboard top in screen pixels from the bottom, 0 = no keyboard
     private float KeyboardTopPixels()
     {
-        if (!Application.isMobilePlatform) return 0f;          // no on-screen keyboard in the Editor
-        float h = TouchScreenKeyboard.area.height;            // some phones report 0
+        if (!Application.isMobilePlatform) return 0f;   // no on screen keyboard in the editor
+        float h = TouchScreenKeyboard.area.height;   // some phones report 0
         return h > 0f ? h : Screen.height * fallbackKeyboardFraction;
     }
 
     private float BottomPixels(RectTransform rect)
     {
         var corners = new Vector3[4];
-        rect.GetWorldCorners(corners);                         // [0] = bottom-left
+        rect.GetWorldCorners(corners);   // [0] = bottom left
         Camera cam = canvas != null && canvas.renderMode != RenderMode.ScreenSpaceOverlay ? canvas.worldCamera : null;
         return RectTransformUtility.WorldToScreenPoint(cam, corners[0]).y;
     }

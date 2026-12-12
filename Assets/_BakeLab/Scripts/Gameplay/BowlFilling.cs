@@ -1,31 +1,23 @@
 using UnityEngine;
 
 /// <summary>
-/// The mixture inside the bowl: a flat disc that rises and changes colour each time an
-/// ingredient goes in (golden jam first, then a pale dough). At the bake step the dough has
-/// been rolled into balls (TrayBalls), so the bowl empties.
-///
-/// WHERE: Worktable › Bowl › Contents › Filling (a flattened cylinder, this script, starts hidden).
-///
-/// HOW: two numbers drive everything:
-///   fill   0..1  how full the bowl is (one step up per ingredient)
-///   colour       the mixture colour, blended half-way towards each new ingredient's colour
-/// Update() slides the disc towards those targets a little every frame (Lerp), so it eases
-/// up instead of jumping. The bowl is round and wider at the top, so the disc gets wider as it rises.
+/// the mixture in the bowl, a flat disc that rises and changes colour each time an ingredient goes in
+/// fill (0..1) and colour are targets, Update lerps towards them so it eases up instead of jumping
+/// the bowl is wider at the top so the disc gets wider as it rises. empties at the bake step (dough went on the tray)
 /// </summary>
 public class BowlFilling : MonoBehaviour
 {
     [SerializeField] private Renderer disc;
-    [SerializeField] private int totalAdds = 7;            // pineapple, sugar, spices, flour, butter, egg, egg
-    [SerializeField] private float emptyY = 0.006f;        // local height of the bowl floor
-    [SerializeField] private float fullY = 0.040f;         // how high the mixture gets
+    [SerializeField] private float emptyY = 0.006f;   // local height of the bowl floor
+    [SerializeField] private float fullY = 0.040f;   // how high the mix gets
     [SerializeField] private float emptyRadius = 0.034f;   // disc radius at the floor
-    [SerializeField] private float fullRadius = 0.056f;    // disc radius near the top
+    [SerializeField] private float fullRadius = 0.056f;   // disc radius near the top
 
+    private int totalAdds = 7;   // how many ingredients go in (7 balls, 8 tarts), counted at step 1
     private int added;
     private float fill, shownFill;
     private Color colour, shownColour;
-    private MaterialPropertyBlock block;   // lets us recolour ONE renderer without copying the material
+    private MaterialPropertyBlock block;   // lets us recolour one renderer without copying the material
 
     private void Awake()
     {
@@ -49,21 +41,36 @@ public class BowlFilling : MonoBehaviour
 
     private void OnStepStarted(int index, RecipeStep step)
     {
-        if (index == 0) ResetBowl();   // a fresh recipe = an empty bowl
+        // new recipe = empty bowl, and count whats going in so its full at the end
+        if (index == 0)
+        {
+            ResetBowl();
+            totalAdds = CountIngredients(RecipeController.Instance.CurrentRecipe);
+        }
+    }
+
+    private static int CountIngredients(Recipe recipe)
+    {
+        int count = 0;
+        foreach (RecipeStep step in recipe.steps)
+        {
+            if (step.ingredients != null) count += step.ingredients.Length;
+        }
+        return Mathf.Max(count, 1);   // never 0 cos we divide by it
     }
 
     private void OnAdded(string id)
     {
         added++;
         fill = Mathf.Clamp01((float)added / totalAdds);
-        // The first ingredient sets the colour; after that each one pulls the mix half-way to its colour.
+        // first ingredient sets the colour, after that each one pulls the mix half way to its colour
         colour = added == 1 ? ColourOf(id) : Color.Lerp(colour, ColourOf(id), 0.5f);
         if (disc != null) disc.gameObject.SetActive(true);
     }
 
     private void OnAction(string action)
     {
-        if (action == "bake") fill = 0f;   // the dough went onto the tray as balls
+        if (action == "bake") fill = 0f;   // dough went onto the tray
     }
 
     private void ResetBowl()
@@ -79,7 +86,7 @@ public class BowlFilling : MonoBehaviour
         switch (id)
         {
             case "pineapple_slice": return new Color32(0xF2, 0xB1, 0x34, 0xFF);   // golden jam
-            case "sugar":           return new Color32(0xF6, 0xC8, 0x5A, 0xFF);   // glossier, lighter
+            case "sugar":           return new Color32(0xF6, 0xC8, 0x5A, 0xFF);   // lighter
             case "spices":          return new Color32(0xC8, 0x7E, 0x2E, 0xFF);   // warm brown
             case "flour":           return new Color32(0xF4, 0xE8, 0xCC, 0xFF);   // pale
             case "butter":          return new Color32(0xF7, 0xE0, 0x9A, 0xFF);   // buttery
@@ -100,7 +107,7 @@ public class BowlFilling : MonoBehaviour
         float r = Mathf.Lerp(emptyRadius, fullRadius, shownFill);
         Transform t = disc.transform;
         t.localPosition = new Vector3(0f, Mathf.Lerp(emptyY, fullY, shownFill), 0f);
-        t.localScale = new Vector3(r * 2f, Mathf.Lerp(0.002f, 0.010f, shownFill), r * 2f);   // Unity's cylinder is 1 wide, 2 tall
+        t.localScale = new Vector3(r * 2f, Mathf.Lerp(0.002f, 0.010f, shownFill), r * 2f);   // unitys cylinder is 1 wide 2 tall
 
         disc.GetPropertyBlock(block);
         block.SetColor("_BaseColor", shownColour);   // URP Lit colour
