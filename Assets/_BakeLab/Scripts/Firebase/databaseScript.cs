@@ -111,20 +111,23 @@ public class databaseScript : MonoBehaviour
 
     public void ForgotPassword()
     {
+        // firebase emails a reset link to this address, the player picks a new password on that page
         errorMessage.text = "";
-        if (Email.text.Length == 0)
+        string email = Email.text.Trim();   // a stray space from the keyboard makes the email invalid
+        if (email.Length == 0)
         {
-            errorMessage.text = "Enter your email address first.";
+            errorMessage.text = "Type your email above, then tap Forgot password.";
             return;
         }
 
+        errorMessage.text = "Sending reset email...";
         FirebaseAuth.DefaultInstance
-            .SendPasswordResetEmailAsync(Email.text)
+            .SendPasswordResetEmailAsync(email)
             .ContinueWithOnMainThread(task =>
             {
                 errorMessage.text = (task.IsFaulted || task.IsCanceled)
                     ? FriendlyError(task.Exception, "Couldn't send the reset email. Please try again.")
-                    : "Check your email for a password reset link.";
+                    : "Reset link sent to " + email + ". Check your inbox and spam folder.";
             });
     }
 
