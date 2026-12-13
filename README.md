@@ -29,7 +29,66 @@ This README is mainly for **DDA** (Firebase, the website and how the game talks 
 
 ---
 
+### README requirements (where each one is)
+| Brief asks for | Module | Section |
+|---|---|---|
+| What content you are displaying | DDA | [Content displayed](#content-displayed) |
+| What the application is catering for | DDA | [Who it's for](#who-its-for), [What they want](#what-they-want-and-how-bakelab-helps) |
+| Documentation and research | DDA | [Research](#research), [Design process](#design-process), [Firebase structure](#firebase-structure-dda) |
+| Wireframes / game flow | DDA | [Wireframes, mockups and game flow](#wireframes-mockups-and-game-flow) |
+| External assets and libraries, attributed | DDA + ITD | [Technologies used](#technologies-used), [Credits](#credits) |
+| Original artwork and assets | DDA | [Original assets](#original-assets-made-by-us) |
+| Key controls and how to use it | ITD | [How to play (controls)](#how-to-play-controls) |
+| Game cheats / hacks | ITD | [Tips](#tips) |
+| Answer key / solutions | ITD | [Answer key](#answer-key-the-recipes) |
+| How to run it, platforms and hardware | ITD | [Platforms, hardware and how to run](#platforms-hardware-and-how-to-run) |
+| Limitations and bugs | ITD | [Known limitations and bugs](#known-limitations-and-bugs) |
+| Testing | ITD + DDA | [Testing](#testing) |
+| Proper .gitignore | DDA | The repo uses GitHub's Unity `.gitignore` (Library, Temp, Logs, builds are not committed) |
+
+---
+
+## Contents
+- [Where to find things (DDA)](#where-to-find-things-dda)
+- [README requirements (where each one is)](#readme-requirements-where-each-one-is)
+- [Design process](#design-process)
+  - [Research](#research)
+  - [Who it's for](#who-its-for)
+  - [What they want, and how BakeLab helps](#what-they-want-and-how-bakelab-helps)
+  - [User stories](#user-stories)
+  - [Wireframes, mockups and game flow](#wireframes-mockups-and-game-flow)
+- [Content displayed](#content-displayed)
+- [How to play (controls)](#how-to-play-controls)
+  - [Answer key (the recipes)](#answer-key-the-recipes)
+  - [Scoring](#scoring)
+  - [Tips](#tips)
+- [Features](#features)
+  - [Existing features (ITD, AR)](#existing-features-itd-ar)
+  - [Existing features (DDA, Firebase)](#existing-features-dda-firebase)
+  - [Features left to implement](#features-left-to-implement)
+- [Firebase structure (DDA)](#firebase-structure-dda)
+- [Technologies used](#technologies-used)
+- [Platforms, hardware and how to run](#platforms-hardware-and-how-to-run)
+- [Testing](#testing)
+  - [Known limitations and bugs](#known-limitations-and-bugs)
+- [Credits](#credits)
+  - [Content](#content)
+  - [Media (models)](#media-models)
+  - [Original assets (made by us)](#original-assets-made-by-us)
+  - [Fonts](#fonts)
+  - [Acknowledgements and Gen-AI use](#acknowledgements-and-gen-ai-use)
+
+---
+
 ## Design process
+
+### Research
+- **The brand:** KELE started as a small bakery in Jurong West in 1983 and is now known for its pineapple tarts and balls in gold tins, with a well-known shop in Chinatown. Its owners have said they want pineapple tarts to be a year-round Singapore snack, not only a Chinese New Year one (Tatler Asia 2026, MustShareNews 2023, kele.sg).
+- **The snack:** pineapple (*ong lai*, "prosperity comes") is a lucky food at Chinese New Year. Making the jam (pineapple, sugar, spices, cooked down and stirred) and the buttery pastry is a family activity, which is why BakeLab is social.
+- **Existing AR food and brand apps:** most brand AR apps only show a 3D product to look at. We wanted players to *make* the product, so they learn the real steps, and we wanted it to work with cheap printed cards so a shop could hand them out.
+- **Technical research:** AR Foundation image tracking needs high-contrast, non-repeating images, so each ingredient card is a bold photo with a border. Plane detection needs a textured table. Firebase Realtime Database suits the live kitchen because listeners update every phone within about a second.
+- **Never getting stuck:** a player who doesn't know which card comes next stops having fun, so we added the "Add: Sugar + Spices" card, the guide arrow, "Egg (1 of 2)" counts and the 12-second scan tip.
+
 
 ### Who it's for
 - **Families and friends** in Singapore who want a fun, social thing to do together, especially around Chinese New Year.
@@ -54,22 +113,174 @@ Players want something quick, social and satisfying, not a cooking lesson. So ea
 - As a **KELE admin**, I want to see who is baking right now and give other staff admin access, so that I can run the campaign without the Firebase console.
 
 ### Wireframes, mockups and game flow
-- `Assessments/ASG1 - AR Experience/BakeLab_Mockups.html`: every app screen and the web pages (design system, palette, type).
+- `Assessments/ASG1 - AR Experience/BakeLab_Mockups.html`: the full-colour mockups of every app screen and web page (design system, palette, type).
 - `BakeLab UI Kit (generated)/`: the sprite kit used in Unity (rounded panels, pills, icons).
 - Design doc: `2026-11-30-bakelab-kele-design.md`. Firebase and web spec: `2026-12-11-bakelab-firebase-and-web-spec.md`.
 
+#### 1. App flow (BakeLab_UI → BakeLab_Main / BakeLab_View)
 ```
-Login / Sign up / Guest ─► Main menu ─┬─► Pick a recipe (Pineapple balls / Pineapple tarts tabs)
-                                     ├─► How to play
-                                     ├─► Leaderboard (live, per recipe)
-                                     ├─► Recipe book (locked until you finish a bake) ─► See it in AR
-                                     ├─► Profile (stats, recent bakes, KELE vouchers)
-                                     └─► Start baking
-                                                       │
-     Place table ─► six steps (see the answer key below) ─► 6 Tray into oven, take out when golden
-                                                       │
-                                          Results: stars, time, saved ─► Bake again / Menu
+                 ┌──────────────── already signed in? skip ────────────────┐
+                 │                                                          ▼
+ App opens ─► Login page ─┬─ Log in ───────────────────────────────►  Main menu
+                          ├─ Create an account (username, email, pw) ─►    │
+                          ├─ Forgot password? (reset email)                │
+                          └─ Continue as guest (nothing saved) ───────►    │
+                                                                           │
+   Main menu ─┬─ Recipe tabs: Pineapple balls │ Pineapple tarts  (sets RecipeChoice)
+              ├─ See the full recipe ─► Recipe page ─► Start baking
+              ├─ How to play (4 steps)
+              ├─ Leaderboard (live, follows the chosen recipe)
+              ├─ Recipe book ─► locked card / unlocked story ─► See it in AR (BakeLab_View)
+              ├─ Profile ─► stats + 3 recent bakes ─► My KELE vouchers ─► voucher ─► Redeem x2
+              ├─ Sign out
+              └─ Start baking ─► BakeLab_Main
 ```
+
+#### 2. One bake (BakeLab_Main), the game loop
+```
+ Find a table ─► tap ─► worktable placed ─► kitchen code made (signed in only)
+      │
+      ▼
+ ┌─► step N card: "Add: Sugar + Spices" ─► scan card ─► 3D ingredient appears (+ arrow, "spotted!")
+ │        │                                         │
+ │        │                       drag into bowl or tap + Add
+ │        │                         ├─ wrong one ─► bounce back, "nope", wrong drops +1
+ │        │                         └─ right one ─► plop, bowl rises + changes colour, row ticks
+ │        ▼
+ │   step needs an action?
+ │        ├─ "stir" ─► hold the button until the ring fills
+ │        └─ "bake" ─► tray into oven socket ─► Take out in the gold zone
+ │        ▼
+ └── step done ("Step 2 done!", sparkle, chime) ── until step 6
+      │
+      ▼
+ Results: stars pop in, time, right order, your best, helpers thanked, vouchers
+      ├─ Bake again (reload scene)
+      └─ Back to menu (BakeLab_UI, opens the main menu)
+```
+
+#### 3. How the data moves (DDA)
+```
+   Unity game (phone)                Firebase                     Website (any browser)
+ ───────────────────────     ─────────────────────────     ──────────────────────────────
+ Login / sign up       ───►  Auth (email + password)  ◄───  login.html, account.html
+ players/{uid} created ───►  Realtime Database
+ recipe loads          ◄───   recipes/{recipeId}       ◄───  admin: (read)  learn.html
+ announcement banner   ◄───   config/announcement      ◄───  admin.html editor
+ live kitchen pushes   ───►   kitchens/{CODE}          ◄──►  pantry (index.html#play)
+ helper joined toast   ◄───   kitchens/{CODE}/helpers  ◄───  helper picks a name + card
+ bake saved            ───►   bakes, players, leaderboard ─►  home leaderboard (live)
+ vouchers earned       ───►   vouchers/{uid}           ◄──►  account page, admin Mark used
+```
+
+#### 4. Live kitchen, step by step
+```
+ Chef (Unity)                         kitchens/K7QM                     Helper (website)
+ place table ── create ─────────────► { hostName, step:0, needed }
+                                                         ◄────────── type "K7QM", name "Amy"
+ toast "Amy joined!" ◄── helpers/abc ◄───────────────────────────── picks Butter card
+ scan butter, it goes in ──────────► added: butter, step 3 ───────► card turns "Added ✓" + fact
+ results ──────────────────────────► status: finished ────────────► "Bake finished: 3 stars"
+ leave scene ──────────────────────► (deleted) ───────────────────► "The kitchen has closed"
+```
+
+#### 5. Screen wireframes (phone, portrait)
+```
+ LOGIN                      MAIN MENU                   RECIPE PAGE
+ ┌───────────────────┐      ┌───────────────────┐       ┌───────────────────┐
+ │  ( BakeLab logo ) │      │ Good to see you,  │       │ ← Golden pineapple│
+ │     BakeLab       │      │ amy          (me) │       │   balls           │
+ │ Bake KELE balls   │      │┌─────────────────┐│       │───────────────────│
+ │ and tarts in AR   │      ││[Balls][Tarts]   ││       │ What you need     │
+ ├───────────────────┤      ││Golden pineapple ││       │  • 250 g flour .. │
+ │ Welcome, baker    │      ││balls  6 ingred. ││       │ Method            │
+ │ [ Username     ]  │      ││[See full recipe]││       │  1. ...           │
+ │ [ Email        ]  │      ││[ Start baking ▶]││       │ Tips              │
+ │ [ Password     ]  │      │└─────────────────┘│       │  ...              │
+ │ error  Forgot pw? │      │ Explore           │       │ Want the story?   │
+ │ [    Log in  ▶ ]  │      │[How to][Leaderbd] │       │ → Recipe book     │
+ │ [Create account]  │      │[Rec.bk][Profile ] │       │[  Start baking ▶ ]│
+ │ [Continue guest]  │      │     Sign out      │       └───────────────────┘
+ │ by Adam + Isaiah  │      │ BakeLab AR by ... │
+ └───────────────────┘      └───────────────────┘
+
+ AR HUD (BakeLab_Main)            STIR                     BAKE                    RESULTS
+ ┌────────────────────────────┐   ┌──────────────────┐   ┌──────────────────┐   ┌──────────────────┐
+ │ (II)(vol)  Step 2 of 6 0:42│   │                  │   │  oven + tray     │   │  Golden batch!   │
+ │┌Golden pineapple┐┌K7QM · 1┐│   │                  │   │                  │   │ Baked with Amy.  │
+ ││balls      2/6  │└────────┘│   │     ( ring )     │   │ raw |GOLD| burnt │   │   *   *   *      │
+ ││✓ Prepare pine. │          │   │                  │   │      ▲ bar       │   │ 2:41  7/7  2:30  │
+ ││● Cook the jam  │ 3D table,│   │ [ Hold to stir ] │   │ [  Take out  ]   │   │ time order best  │
+ ││○ Rub in butter │ cards,   │   │                  │   │                  │   │ Saved! $8 KELE   │
+ │└────────────────┘ arrow    │   │ lets go = pause  │   │ gold = 1, close  │   │ [ Bake again  ]  │
+ │┌ Cook the jam ────────────┐│   │                  │   │ = 0.5, off = 0.2 │   │ [ Back to menu]  │
+ ││ Add: Sugar + Spices, stir││   └──────────────────┘   └──────────────────┘   └──────────────────┘
+ │└──────────────────────────┘│
+ │[Ingredients]   (move)(hint)│
+ └────────────────────────────┘
+
+ RECIPE BOOK                SEE IT IN AR (View)        VOUCHERS
+ ┌───────────────────┐      ┌───────────────────┐      ┌───────────────────┐
+ │ < Recipe book     │      │ < Your pineapple  │      │ < My KELE vouchers│
+ │                   │      │   tart            │      │                   │
+ │ [ok] Golden balls │      │                   │      │ [$5] Ready        │
+ │   read the story >│      │ big 3D tart on a  │      │   first batch     │
+ │                   │      │ board, drag to    │      │                   │
+ │ [lock] Open tarts │      │ turn it           │      │ [$3] Used 12 Dec  │
+ │   bake to unlock  │      │                   │      │                   │
+ │                   │      │ 3 bites to eat    │      │ detail: big code  │
+ │ detail: story +   │      │                   │      │ KELE-7H3Q-9XPM    │
+ │ [See it in AR]    │      │ [How it's made]   │      │ [Redeem] tap x2   │
+ │                   │      │ [Take a bite]     │      │                   │
+ └───────────────────┘      └───────────────────┘      └───────────────────┘
+```
+
+#### 6. Website wireframes
+```
+ HOME (index.html)                                  PANTRY (index.html#play, on a helper's phone)
+ ┌─────────────────────────────────────────────┐    ┌───────────────────┐
+ │ BakeLab × KELE   Learn  Play  Account  Login │    │ Kitchen K7QM      │
+ ├─────────────────────────────────────────────┤    │ amy is baking     │
+ │ Bake pineapple classics      ┌──────────┐    │    │ balls · step 3/6  │
+ │ in AR, together              │ phone    │    │    │ Needed now:       │
+ │ • six steps • stars • $5     │ mockup   │    │    │ ┌───────────────┐ │
+ │ [Join a kitchen] [Learn]     └──────────┘    │    │ │ (BUTTER card, │ │
+ ├─────────────────────────────────────────────┤    │ │  scan me)     │ │
+ │ Leaderboard  [Balls][Tarts]                  │    │ └───────────────┘ │
+ │ 1 amy ★★★ 2:41   2 ben ★★ 3:05  ...  (live)  │    │ Added ✓ + fact    │
+ ├─────────────────────────────────────────────┤    │ [ ‹ swipe cards › ]│
+ │ KELE story · Shop KELE                       │    └───────────────────┘
+ │ Made by Adam Clark and Isaiah Tsai · GitHub  │
+ └─────────────────────────────────────────────┘
+
+ ADMIN DASHBOARD (admin.html)
+ ┌───────────────────────────────────────────────────────────────┐
+ │ Bakes today │ Avg stars │ Players │ Kitchens now │ Vouchers used│
+ ├───────────────────────────────┬───────────────────────────────┤
+ │ Kitchens baking now (live)    │ Announcement  [text   ] [Publish]│
+ │ code chef step needed helpers │ Ingredient facts [edit] [Save] │
+ ├───────────────────────────────┼───────────────────────────────┤
+ │ Recent bakes + star chart     │ Voucher lookup [code] Mark used │
+ ├───────────────────────────────┴───────────────────────────────┤
+ │ Players: name, bakes, best ★, [Make admin]                     │
+ └───────────────────────────────────────────────────────────────┘
+```
+
+---
+
+## Content displayed
+| Where | What the player sees | Comes from |
+|---|---|---|
+| Game menu | Greeting with your username, the two recipes, recipe info | `players/{uid}`, `Resources/Data` |
+| Recipe page | The real home recipe: amounts, method, tips | `Resources/Data/recipe_card_{recipe}.json` |
+| AR worktable | Bowl, pot, tray, oven; each step's title, instruction and checklist | `recipes/{recipeId}` (offline copy in the app) |
+| Ingredient cards | 3D ingredient, its name and a fact about why it's used | `IngredientDefinition` assets, `ingredients/{id}` facts on the web |
+| HUD | Step x of 6, timer, task list, live kitchen code and helpers, admin announcement | `RecipeController`, `kitchens/{CODE}`, `config` |
+| Results | Stars, time, right order, your best, helpers' names, vouchers earned | the bake, `leaderboard/{recipeId}/{uid}`, `vouchers/{uid}` |
+| Recipe book | Locked or unlocked recipes with the story: ingredients, why each step matters, KELE's history | `Resources/Data/recipe_book.json` |
+| Leaderboard | Top 7 players for the chosen recipe | `leaderboard/{recipeId}` |
+| Profile / vouchers | Total bakes, best stars, best time, 3 recent bakes, voucher codes | `players/{uid}`, `vouchers/{uid}` |
+| Website | Live leaderboard, learn page, pantry cards for helpers, account page, admin dashboard | the same database |
 
 ---
 
